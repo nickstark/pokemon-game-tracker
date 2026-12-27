@@ -1,8 +1,8 @@
 # Pokémon Game Tracker
 
-A one-file, installable web app for checking off the Pokémon you've caught in each game you play. It is plain HTML, CSS and JavaScript with the data embedded in the page. There is no build step, no backend, no account and no dependencies. Your progress is saved on your own device.
+A one-file, installable web app for checking off the Pokémon you've caught in each game you play. It is plain HTML, CSS and JavaScript with the data embedded in the page. There is no build step, no backend, no account and no dependencies, and it works offline. Your progress is saved on your own device.
 
-The whole app is `index.html`. Host it anywhere that serves static files (this repo uses GitHub Pages from `main`) and add it to your Home Screen to use it like an app.
+The app is `index.html`, plus a small `sw.js` for offline support. Host it anywhere that serves static files (this repo uses GitHub Pages from `main`) and add it to your Home Screen to use it like an app.
 
 ## Contents
 
@@ -32,6 +32,8 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - **Catch history.** The History button lists what you caught, grouped by day, with undated catches at the end.
 - **Alternate forms.** In games with form data, regional forms and others such as Rotom's appliances or Squawkabilly's plumages can be tracked as their own entries, each with its own sprite and check. See [Forms](#forms).
 - **Completion charts.** A "Dex entries" ring under the header shows how much of the game's dex you have caught. Forms mode adds a second ring, "Total forms".
+- **Undo.** After you mark or unmark a Pokémon, an Undo button appears for a few seconds. It restores the original catch date too.
+- **Works offline.** Once you have opened the app online, it opens without a connection and shows the sprites you have already seen.
 - **Manage games.** Set each game to Dex, Forms or Hidden. Hidden games leave the quick-switch menu but keep their progress.
 - **Backup and restore** as a plain JSON file.
 - **Installable.** Home Screen icon, standalone window and dark theme.
@@ -53,7 +55,7 @@ Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Bril
 ## Using the app
 
 - **Switch game:** the button in the header opens the quick-switch menu. "Manage games…" at the bottom controls which games appear there and whether each one tracks forms.
-- **Catch a Pokémon:** tap its card, then tap "Mark as caught" in the sheet. Tap again to undo.
+- **Catch a Pokémon:** tap its card, then tap "Mark as caught" in the sheet. Tap again to unmark it. If that was a mistake, tap Undo at the top of the screen, which keeps the original catch date.
 - **Find one:** type in the search box. Names match anywhere in the name.
 - **See what's left:** set the toggle to "Not caught".
 - **See evolutions:** open a card. The sheet lists the whole evolution line, including alternate forms. Tap one to open it.
@@ -180,7 +182,13 @@ A file opened directly and the same page served over HTTP have separate saved da
 
 **Publish.** The repo is served by GitHub Pages from the `main` branch, so pushing to `main` updates the site. Pages usually redeploys within a minute or two.
 
-**Updating an installed copy.** There is no service worker, so the page is not cached by the app itself. Browsers and GitHub Pages cache it for a few minutes. On iOS, force-quit the Home Screen app from the app switcher and reopen it, and repeat once if the old version still shows. Do not delete and re-add the icon as a shortcut, because that erases saved progress.
+**Offline support.** `sw.js` is a service worker, a script the browser runs between the app and the network. It needs HTTPS or `localhost`, so it does nothing when you open the file directly.
+
+- **The page** always comes from the network when there is one. The saved copy is used when you are offline, when the server has an error, or when there is no answer within 4 seconds.
+- **Sprites** are saved as you see them and then loaded from the saved copy.
+- If you change what is cached or how, raise the version number in the cache name in `sw.js` so old copies are cleared. The sprite cache name is also used in `index.html`.
+
+**Updating an installed copy.** The app gets the latest version each time it opens with a working connection. If an old version shows, force-quit the app and reopen it once GitHub Pages has redeployed. The first update to a version with offline support may take a second try. Do not delete and re-add the icon as a shortcut, because that erases saved progress.
 
 ## How the file is organised
 
@@ -191,9 +199,19 @@ A file opened directly and the same page served over HTTP have separate saved da
 3. The markup: header and game menu, legend, completion charts, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export and import buttons.
 4. `<script>`: one line, `const GAMES = {...};`, holding all the data, immediately followed by `const STORAGE_KEY = ...;` and then the application code.
 
-The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, forms and game modes, progress, completion charts and section rendering, the detail sheet, filters and search, the game switcher and manage-games sheet, history, and export/import.
+The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, forms and game modes, progress, completion charts and section rendering, the detail sheet, undo, filters and search, the game switcher and manage-games sheet, history, export/import, and offline support.
 
-**Checking an edit.** From the repo folder, run a syntax check on the script:
+**Running the tests.** They need Node.js and Python 3, and are only for development:
+
+```sh
+npm install
+npx playwright install chromium   # first time only
+npm test
+```
+
+They cover the game data (sizes, missing or misplaced entries), catching, undo, search, forms, older saved data, backups and offline use. GitHub also runs them on every pull request and on `main`. When you add or change a dex list, update the expected sizes in `tests/data.spec.js`.
+
+**Checking an edit quickly.** From the repo folder, run a syntax check on the script:
 
 ```sh
 node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];new Function(m);console.log('syntax ok')"
@@ -259,8 +277,9 @@ How the pieces behave:
 2. Turn each name into a slug (lowercase, hyphens, no accents or punctuation: `Farfetch'd` → `farfetchd`, `Mr. Mime` → `mr-mime`, `Flabébé` → `flabebe`). The GO game already has an entry for all 1025 species, so an easy approach is to copy species objects from there by slug.
 3. Fill in `species`, `sections`, `chains` and, if wanted, `versionBadges`. Reuse the GO species for names, types and chain ids. Chains are best built once from PokeAPI and filtered to the species in the new game.
 4. Add the game object to `GAMES` under a new id. It appears in the game menu automatically, in Dex mode unless you set `defaultMode`. The exception is a device still holding an old `enabledGames` list, where it starts hidden.
-5. To support forms, add each one to `species` with `b` and `fl`, and put its slug directly after its base in `sections[].slugs`, so it gets the right dex number.
-6. Check the script parses (see above), open the game, and confirm the section counts and a couple of linked entries.
+5. Add the game's sizes to `EXPECTED` in `tests/data.spec.js`.
+6. To support forms, add each one to `species` with `b` and `fl`, and put its slug directly after its base in `sections[].slugs`, so it gets the right dex number.
+7. Run the tests (see above), open the game, and confirm the section counts and a couple of linked entries.
 
 Use a different sprite folder when a game has its own art. Brilliant Diamond / Shining Pearl, for example, uses its own sprites for the Sinnoh Dex, and the rest use Pokémon HOME sprites (`img.pokemondb.net/sprites/home/normal/2x/<slug>.jpg`), which exist for every species.
 
@@ -281,7 +300,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 
 - **Import replaces all progress**, not only the games named in the file. A file containing one game wipes the others. Import a full export. (Fixing this to merge per game is a small change.)
 - **Local storage only.** No sync between devices. Use export and import to move progress.
-- **No offline mode.** There is no service worker, and the sprites load from the web, so cards show without images offline.
+- **Offline, only sprites you have seen are available.** Other cards show without an image. The app has to be opened online once first.
 - **Some catches have no date.** Entries set to `true` by hand, or imported that way, appear in History under "Date unknown" instead of a day.
 - **Mixed sprite styles** where a game has its own art for some entries and Pokémon HOME art for the rest.
 - **Forms cover one game**, the Z-A test copy. Every other game is Dex only.
