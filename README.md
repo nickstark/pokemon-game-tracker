@@ -29,7 +29,7 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - **Search** with a clear button. Search ignores the "Not caught" filter, so a search always shows every match. The floating button in the lower right clears the search, focuses it and jumps back to the top.
 - **All / Not caught** toggle in one tap.
 - **Collapsible sections** with their own counts, and a progress bar for the whole game. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
-- **Catch history.** The History button lists what you caught, grouped by day.
+- **Catch history.** The History button lists what you caught, grouped by day, with undated catches at the end.
 - **Regional forms.** In games with form data, Alolan, Galarian and Hisuian forms can be tracked as their own entries, each with its own sprite and check. See [Regional forms](#regional-forms).
 - **Completion charts.** In Forms mode, two rings under the header show "Dex entries" and "Total forms".
 - **Manage games.** Set each game to Dex, Forms or Hidden. Hidden games leave the quick-switch menu but keep their progress.
@@ -104,7 +104,7 @@ The footer has **Export backup** and **Import backup**.
 }
 ```
 
-Each key under `caught` is a Pokémon's slug: its lowercase name with hyphens, such as `mr-mime`, `nidoran-f` or `type-null`. The value is the time you caught it in milliseconds since 1970, or `true` if the time is unknown. Entries with `true` have no date, so they don't appear in History. Delete a line to uncatch a Pokémon. To mark a whole section as caught, add every slug from that section.
+Each key under `caught` is a Pokémon's slug: its lowercase name with hyphens, such as `mr-mime`, `nidoran-f` or `type-null`. The value is the time you caught it in milliseconds since 1970, or `true` if the time is unknown. Entries with `true` have no date, so History lists them under "Date unknown". Delete a line to uncatch a Pokémon. To mark a whole section as caught, add every slug from that section.
 
 **Import replaces everything.** The confirmation names the games in the file, but the import replaces all saved progress with the file's contents, including games that are not in the file. Always import a full export, never a file trimmed down to one game. See [Known limitations](#known-limitations).
 
@@ -247,7 +247,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 - **Import replaces all progress**, not only the games named in the file. A file containing one game wipes the others. Import a full export. (Fixing this to merge per game is a small change.)
 - **Local storage only.** No sync between devices. Use export and import to move progress.
 - **No offline mode.** There is no service worker, and the sprites load from the web, so cards show without images offline.
-- **History only knows catches that have a date.** Entries set to `true` by hand, or imported that way, are caught but undated.
+- **Some catches have no date.** Entries set to `true` by hand, or imported that way, appear in History under "Date unknown" instead of a day.
 - **Mixed sprite styles** where a game has its own art for some entries and Pokémon HOME art for the rest.
 - **Regional forms cover one game**, the Z-A test copy. Every other game is Dex only.
 - **Evolution lines leave out regional forms.** A form's detail sheet shows the base Pokémon's line.
