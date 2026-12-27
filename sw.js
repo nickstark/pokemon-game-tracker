@@ -10,8 +10,9 @@ const NETWORK_TIMEOUT_MS = 4000; // on a slow connection, show the saved page af
 
 self.addEventListener('install', function(event) {
   self.skipWaiting();
-  event.waitUntil(caches.open(PAGE_CACHE).then(function(cache) {
-    return cache.add(new Request(PAGE_URL, { cache: 'no-cache' }));
+  event.waitUntil(fetch(PAGE_URL, { cache: 'no-cache' }).then(function(response) {
+    if (!response.ok) throw new Error('Page not available');
+    return savePage(response);
   }));
 });
 
@@ -35,7 +36,7 @@ self.addEventListener('fetch', function(event) {
 
 async function getPage(event) {
   const network = fetch(event.request, { cache: 'no-cache' }).then(async function(response) {
-    if (response.ok && !response.redirected) await save(PAGE_CACHE, PAGE_URL, response.clone());
+    if (response.ok && !response.redirected) await savePage(response.clone()).catch(function() {});
     return response;
   });
   // Keep running after a timeout, so the next visit gets the version that was slow to arrive.
@@ -55,15 +56,29 @@ async function getSprite(event) {
   // Sprites are cross-origin, so their status can't be read ("opaque"). If one turns out to be broken,
   // the page removes it from the cache. So finish saving first, or that removal could come too early.
   if (response.ok || response.type === 'opaque') {
-    await save(SPRITE_CACHE, event.request.url, response.clone());
+    await saveSprite(event.request.url, response.clone());
   }
   return response;
 }
 
-// Failing to save (for example, storage is full) must not break the request itself.
-async function save(cacheName, url, response) {
+// Some browsers count every opaque sprite as several MB, so sprites can use up the storage allowance.
+// The page matters more: if it doesn't fit, clear the sprites and try again.
+async function savePage(response) {
+  const retry = response.clone();
+  const cache = await caches.open(PAGE_CACHE);
   try {
-    const cache = await caches.open(cacheName);
+    await cache.put(PAGE_URL, response);
+  } catch (e) {
+    // Entry by entry: deleting a whole cache frees nothing while it is still open somewhere.
+    const sprites = await caches.open(SPRITE_CACHE);
+    await Promise.all((await sprites.keys()).map(function(key) { return sprites.delete(key); }));
+    await cache.put(PAGE_URL, retry);
+  }
+}
+
+async function saveSprite(url, response) {
+  try {
+    const cache = await caches.open(SPRITE_CACHE);
     await cache.put(url, response);
-  } catch (e) { /* carry on without a saved copy */ }
+  } catch (e) { /* storage is full: show it without saving it */ }
 }
