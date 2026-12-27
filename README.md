@@ -46,7 +46,7 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 | Pokémon Brilliant Diamond & Shining Pearl | 493 | Sinnoh Dex (151) and National Dex (493, includes the Sinnoh entries) |
 | Pokémon Legends: Z-A | 364 | Lumiose Dex (232) and the Mega Dimension Hyperspace Dex (132) |
 | Sword & Shield: Gigantamax | 33 | One section with every Gigantamax-capable form. Both Urshifu styles are separate cards |
-| Pokémon Legends: Z-A (Forms test) | 364, or 425 with forms | A trial copy of the Z-A dex plus 61 alternate forms: Lumiose Dex (232, or 271 with forms) and Hyperspace Dex (132, or 154). Its progress is separate from the regular Z-A game |
+| Pokémon Legends: Z-A (Forms test) | 364, or 445 with forms | A trial copy of the Z-A dex plus 81 alternate forms: Lumiose Dex (232, or 289 with forms) and Hyperspace Dex (132, or 156). Its progress is separate from the regular Z-A game |
 
 Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Brilliant Diamond & Shining Pearl and the Gigantamax list (the Sword- and Shield-specific entries). The badges are defined per game, so adding them for another game is only data.
 
@@ -69,22 +69,26 @@ Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Bril
 | **Forms** | Also shows and counts alternate forms as their own entries. Only available for games with form data |
 | **Hidden** | Removes the game from the quick-switch menu and keeps its progress. Not available for the current game |
 
-Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms mode. It adds 61 forms:
+Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms mode. It adds 81 forms:
 
 | Forms | Count |
 | --- | --- |
 | Regional: Alolan (4), Galarian (8), Hisuian (4) | 16 |
+| Vivillon: every pattern except Meadow, which is the regular card | 19 |
 | Flabébé, Floette and Florges: Blue, Yellow, Orange and White flowers, plus Eternal Floette | 13 |
 | Furfrou: nine trims | 9 |
 | Pumpkaboo and Gourgeist: Small, Large and Jumbo | 6 |
 | Rotom: Heat, Wash, Frost, Fan and Mow | 5 |
 | Squawkabilly: Blue, Yellow and White plumages | 3 |
 | Tatsugiri: Droopy and Stretchy | 2 |
-| Female Meowstic and Indeedee, Garden Vivillon, Low Key Toxtricity, Resolute Keldeo, Hoopa Unbound, 10% Zygarde | 7 |
+| Female Meowstic and Indeedee, Low Key Toxtricity, Resolute Keldeo, Hoopa Unbound, 10% Zygarde, Roaming Gimmighoul, Original Color Magearna | 8 |
 
-The regular card stands for the default form, such as Squawkabilly (Green) or Pumpkaboo (Medium). A form is included if the Pokémon keeps it by itself and you can get it in Z-A. That leaves out:
+The regular card stands for the default form, such as Squawkabilly (Green) or Pumpkaboo (Medium). A form is included if the Pokémon keeps it by itself and can be in Z-A.
 
-- **Forms only available by transfer from Pokémon HOME:** the other 18 Vivillon patterns, Roaming Form Gimmighoul and Original Color Magearna.
+**Some forms need Pokémon HOME.** Twenty can't be found in Z-A and have to be transferred in: every Vivillon pattern except Meadow and Garden, Roaming Gimmighoul and Original Color Magearna. Completing "Total forms" depends on them. "Dex entries" doesn't.
+
+These are left out:
+
 - **Temporary forms and forms that depend on a held item:** Mega Evolutions, Complete Forme Zygarde and Genesect's drives.
 - **Ordinary gender differences**, such as Pyroar's mane.
 
