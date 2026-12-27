@@ -46,9 +46,8 @@ The app is `index.html`, plus a small `sw.js` for offline support. Host it anywh
 | Pokémon GO | 1025 | The National Dex split into nine generations, Kanto to Paldea |
 | Pokémon FireRed & LeafGreen | 151 | Kanto |
 | Pokémon Brilliant Diamond & Shining Pearl | 493 | Sinnoh Dex (151) and National Dex (493, includes the Sinnoh entries) |
-| Pokémon Legends: Z-A | 364 | Lumiose Dex (232) and the Mega Dimension Hyperspace Dex (132) |
+| Pokémon Legends: Z-A | 364, or 445 with forms | Lumiose Dex (232, or 289 with forms) and the Mega Dimension Hyperspace Dex (132, or 156) |
 | Sword & Shield: Gigantamax | 33 | One section with every Gigantamax-capable form. Both Urshifu styles are separate cards |
-| Pokémon Legends: Z-A (Forms test) | 364, or 445 with forms | A trial copy of the Z-A dex plus 81 alternate forms: Lumiose Dex (232, or 289 with forms) and Hyperspace Dex (132, or 156). Its progress is separate from the regular Z-A game |
 
 Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Brilliant Diamond & Shining Pearl and the Gigantamax list (the Sword- and Shield-specific entries). The badges are defined per game, so adding them for another game is only data.
 
@@ -67,11 +66,11 @@ Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Bril
 
 | Mode | What it does |
 | --- | --- |
-| **Dex** | Tracks dex entries only. Alternate forms are not shown or counted separately. The default for regular games |
+| **Dex** | Tracks dex entries only. Alternate forms are not shown or counted separately. The default for games without form data |
 | **Forms** | Also shows and counts alternate forms as their own entries. Only available for games with form data |
 | **Hidden** | Removes the game from the quick-switch menu and keeps its progress. Not available for the current game |
 
-Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms mode. It adds 81 forms:
+Only **Legends: Z-A** has form data so far, and it starts in Forms mode. It adds 81 forms:
 
 | Forms | Count |
 | --- | --- |
@@ -153,12 +152,13 @@ Everything is stored in the browser's `localStorage` under the key `pokemon-trac
   "schemaVersion": 2,
   "currentGame": "sword-shield",
   "games": { "<gameId>": { "caught": { "<slug>": 1790000000000 } } },
-  "gameModes": { "legends-za-forms": "formdex", "fire-leaf": "hidden" }
+  "gameModes": { "legends-za": "formdex", "fire-leaf": "hidden" }
 }
 ```
 
 - `gameModes` holds the settings from Manage games: `dex`, `formdex` (shown as "Forms") or `hidden`. A game that isn't listed uses its own `defaultMode`, or `dex` if it has none. The current game is always in the quick-switch menu.
-- The older `enabledGames` list is converted the first time the new version loads: every game missing from it becomes `hidden`, and the list is then removed. That includes the Forms test game, so anyone with a saved list has to turn it on in Manage games.
+- The older `enabledGames` list is converted the first time the new version loads: every game missing from it becomes `hidden`, and the list is then removed.
+- Forms were first tried in a separate game, `legends-za-forms`. Its progress is merged into `legends-za` when the app loads, or when you import a backup that still has it. If it had been filled in from the regular game, its choice of form wins for each species.
 - An older single-game key, `pokedex-sword-shield-v1`, is migrated automatically the first time the new version loads.
 - Nothing is ever sent anywhere. There are no analytics and no accounts.
 
@@ -219,7 +219,7 @@ node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.m
 
 ## Data model
 
-Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`, `legends-za-forms`):
+Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`):
 
 ```js
 {
@@ -303,7 +303,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 - **Offline, only sprites you have seen are available.** Other cards show without an image. The app has to be opened online once first.
 - **Some catches have no date.** Entries set to `true` by hand, or imported that way, appear in History under "Date unknown" instead of a day.
 - **Mixed sprite styles** where a game has its own art for some entries and Pokémon HOME art for the rest.
-- **Forms cover one game**, the Z-A test copy. Every other game is Dex only.
+- **Forms cover one game**, Legends: Z-A. Every other game is Dex only.
 - **The detail sheet doesn't show what evolves into what.** It lists the whole line, but not, for example, that only Galarian Meowth evolves into Perrserker.
 - **Game modes are not backed up.** Set them again after moving to another device.
 - **Version-exclusive badges** are only present for the games listed above. Brilliant Diamond / Shining Pearl badges cover the Sinnoh entries but not the added National Dex entries.
@@ -311,8 +311,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 
 ## Status and roadmap
 
-- **On trial: forms.** Forms mode is being tried out in the Legends: Z-A (Forms test) game, a separate copy of the Z-A dex. The regular Z-A list is unchanged.
-- **Ideas:** a per-game import that merges instead of replaces, version-exclusive badges for the Brilliant Diamond / Shining Pearl National Dex, and rolling forms out to other games once the trial is settled.
+- **Ideas:** a per-game import that merges instead of replaces, version-exclusive badges for the Brilliant Diamond / Shining Pearl National Dex, and forms for other games.
 
 ## Working on this repo
 
