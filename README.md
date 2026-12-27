@@ -9,6 +9,7 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - [Features](#features)
 - [Games included](#games-included)
 - [Using the app](#using-the-app)
+- [Regional forms](#regional-forms)
 - [Backups: export and import](#backups-export-and-import)
 - [Where your data lives](#where-your-data-lives)
 - [Running and publishing](#running-and-publishing)
@@ -29,7 +30,9 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - **All / Not caught** toggle in one tap.
 - **Collapsible sections** with their own counts, and a progress bar for the whole game. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
 - **Catch history.** The History button lists what you caught, grouped by day.
-- **Manage games.** Choose which games appear in the quick-switch menu. Hidden games keep their progress.
+- **Regional forms.** In games with form data, Alolan, Galarian and Hisuian forms can be tracked as their own entries, each with its own sprite and check. See [Regional forms](#regional-forms).
+- **Completion charts.** In Forms mode, two rings under the header show "Dex entries" and "Total forms".
+- **Manage games.** Set each game to Dex, Forms or Hidden. Hidden games leave the quick-switch menu but keep their progress.
 - **Backup and restore** as a plain JSON file.
 - **Installable.** Home Screen icon, standalone window and dark theme.
 
@@ -43,17 +46,38 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 | Pokémon Brilliant Diamond & Shining Pearl | 493 | Sinnoh Dex (151) and National Dex (493, includes the Sinnoh entries) |
 | Pokémon Legends: Z-A | 364 | Lumiose Dex (232) and the Mega Dimension Hyperspace Dex (132) |
 | Sword & Shield: Gigantamax | 33 | One section with every Gigantamax-capable form. Both Urshifu styles are separate cards |
+| Pokémon Legends: Z-A (Forms test) | 364, or 380 with forms | A trial copy of the Z-A dex plus 16 regional forms: Lumiose Dex (232, or 240 with forms) and Hyperspace Dex (132, or 140). Its progress is separate from the regular Z-A game |
 
 Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Brilliant Diamond & Shining Pearl and the Gigantamax list (the Sword- and Shield-specific entries). The badges are defined per game, so adding them for another game is only data.
 
 ## Using the app
 
-- **Switch game:** the button in the header opens the quick-switch menu. "Manage games…" at the bottom controls which games appear there.
+- **Switch game:** the button in the header opens the quick-switch menu. "Manage games…" at the bottom controls which games appear there and whether each one tracks regional forms.
 - **Catch a Pokémon:** tap its card, then tap "Mark as caught" in the sheet. Tap again to undo.
 - **Find one:** type in the search box. Names match anywhere in the name.
 - **See what's left:** set the toggle to "Not caught".
 - **See evolutions:** open a card. Tapping an evolution in the sheet opens that Pokémon's sheet.
 - **Check your log:** History in the header.
+
+## Regional forms
+
+**Manage games** has a three-way setting for each game:
+
+| Mode | What it does |
+| --- | --- |
+| **Dex** | Tracks dex entries only. Regional forms are not shown or counted. The default for regular games |
+| **Forms** | Also shows and counts regional forms as their own entries. Only available for games with form data |
+| **Hidden** | Removes the game from the quick-switch menu and keeps its progress. Not available for the current game |
+
+Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms mode. It adds 16 forms: 4 Alolan, 8 Galarian and 4 Hisuian.
+
+In Forms mode:
+
+- A form sits next to its base Pokémon with the same dex number, a dashed border and a tag such as "Alolan". It has its own check, so catching Raichu does not catch Alolan Raichu.
+- The header progress bar and the section counts include the forms.
+- Two completion charts appear under the header, and are hidden while you search. **Dex entries** counts a Pokémon once if any of its forms is caught. **Total forms** counts every card.
+
+Switching a game back to Dex hides its forms but keeps their checks, so they return if you switch to Forms again. History still lists caught forms in Dex mode.
 
 ## Backups: export and import
 
@@ -84,6 +108,8 @@ Each key under `caught` is a Pokémon's slug: its lowercase name with hyphens, s
 
 **Import replaces everything.** The confirmation names the games in the file, but the import replaces all saved progress with the file's contents, including games that are not in the file. Always import a full export, never a file trimmed down to one game. See [Known limitations](#known-limitations).
 
+**Game modes are not in the backup.** The Dex / Forms / Hidden settings stay on the device: an export leaves them out and an import doesn't change them. Caught forms are included, under slugs such as `raichu-alolan`.
+
 ## Where your data lives
 
 Everything is stored in the browser's `localStorage` under the key `pokemon-tracker-v2`:
@@ -93,11 +119,12 @@ Everything is stored in the browser's `localStorage` under the key `pokemon-trac
   "schemaVersion": 2,
   "currentGame": "sword-shield",
   "games": { "<gameId>": { "caught": { "<slug>": 1790000000000 } } },
-  "enabledGames": ["sword-shield", "pokemon-go"]
+  "gameModes": { "legends-za-forms": "formdex", "fire-leaf": "hidden" }
 }
 ```
 
-- `enabledGames` is the quick-switch list from Manage games. If it is missing, every game is shown. The current game is always shown.
+- `gameModes` holds the settings from Manage games: `dex`, `formdex` (shown as "Forms") or `hidden`. A game that isn't listed uses its own `defaultMode`, or `dex` if it has none. The current game is always in the quick-switch menu.
+- The older `enabledGames` list is converted the first time the new version loads: every game missing from it becomes `hidden`, and the list is then removed. That includes the Forms test game, so anyone with a saved list has to turn it on in Manage games.
 - An older single-game key, `pokedex-sword-shield-v1`, is migrated automatically the first time the new version loads.
 - Nothing is ever sent anywhere. There are no analytics and no accounts.
 
@@ -132,7 +159,7 @@ A file opened directly and the same page served over HTTP have separate saved da
 3. The markup: header and game menu, legend, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export and import buttons.
 4. `<script>`: one line, `const GAMES = {...};`, holding all the data, immediately followed by `const STORAGE_KEY = ...;` and then the application code.
 
-The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, progress and section rendering, the detail sheet, filters and search, the game switcher and manage-games sheet, history, and export/import.
+The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, regional forms and game modes, progress, completion charts and section rendering, the detail sheet, filters and search, the game switcher and manage-games sheet, history, and export/import.
 
 **Checking an edit.** From the repo folder, run a syntax check on the script:
 
@@ -142,12 +169,13 @@ node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.m
 
 ## Data model
 
-Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`):
+Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`, `legends-za-forms`):
 
 ```js
 {
   label: "Pokémon Sword & Shield",       // title shown in the header
   shortLabel: "Sword & Shield",           // used in menus
+  defaultMode: "dex",                     // "dex" or "formdex" (optional, "dex" if missing)
   species: {                              // every Pokémon in the game, by slug
     "grookey": {
       n: "Grookey",                       // display name
@@ -168,11 +196,25 @@ Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `pokemo
 }
 ```
 
+A regional form is a species entry with two extra fields:
+
+```js
+"raichu-alolan": {
+  n: "Alolan Raichu",
+  i: "https://img.pokemondb.net/sprites/.../raichu-alolan.jpg",
+  t: ["Electric", "Psychic"],
+  c: "10",
+  b: "raichu",                            // slug of the base Pokémon
+  fl: "Alolan"                            // form label, shown as a tag on the card
+}
+```
+
 How the pieces behave:
 
 - **The slug is the identity.** It is the key in `species`, the value in `sections[].slugs`, and the key in the caught map. A Pokémon listed in several sections is a single shared check.
-- **Dex number on a card** is `num` if set, otherwise its position (starting at 1) within its section. So a regional dex section is numbered by its own order. The GO sections set `num` to the national number, and the Brilliant Diamond / Shining Pearl National section lists every entry in national order starting at 1, so both show national numbers.
-- **Progress** counts unique slugs across all sections, so overlapping dexes aren't double counted.
+- **Dex number on a card** is `num` if set, otherwise its position (starting at 1) within its section. Regional forms are skipped when counting positions and reuse the number of the entry before them. So a regional dex section is numbered by its own order. The GO sections set `num` to the national number, and the Brilliant Diamond / Shining Pearl National section lists every entry in national order starting at 1, so both show national numbers.
+- **Progress** counts unique slugs across all sections, so overlapping dexes aren't double counted. Regional forms count only in Forms mode.
+- **Regional forms** are any species with `b`. A game with at least one can use Forms mode. The Serebii link on a form's detail sheet goes to the base Pokémon's page.
 - **Evolution lines** come from `chains`. A species points at its chain with `c`. The detail sheet shows only members that exist in that game.
 - **Badges** show when a species has `v` and the game defines that key in `versionBadges`. The legend under the header is built from the same list.
 - **Sprites** are image URLs loaded at runtime. A failed image is simply hidden, never an error.
@@ -182,8 +224,9 @@ How the pieces behave:
 1. Get the dex list for the game, in order, with each Pokémon's name. Pokémon DB has per-game dex pages (`pokemondb.net/pokedex/game/<game>`).
 2. Turn each name into a slug (lowercase, hyphens, no accents or punctuation: `Farfetch'd` → `farfetchd`, `Mr. Mime` → `mr-mime`, `Flabébé` → `flabebe`). The GO game already has an entry for all 1025 species, so an easy approach is to copy species objects from there by slug.
 3. Fill in `species`, `sections`, `chains` and, if wanted, `versionBadges`. Reuse the GO species for names, types and chain ids. Chains are best built once from PokeAPI and filtered to the species in the new game.
-4. Add the game object to `GAMES` under a new id. It appears in the game menu automatically. If a user has a saved quick-switch list, the new game stays hidden until they turn it on in Manage games.
-5. Check the script parses (see above), open the game, and confirm the section counts and a couple of linked entries.
+4. Add the game object to `GAMES` under a new id. It appears in the game menu automatically, in Dex mode unless you set `defaultMode`. The exception is a device still holding an old `enabledGames` list, where it starts hidden.
+5. To support regional forms, add each one to `species` with `b` and `fl`, and put its slug directly after its base in `sections[].slugs`, so it gets the right dex number.
+6. Check the script parses (see above), open the game, and confirm the section counts and a couple of linked entries.
 
 Use a different sprite folder when a game has its own art. Brilliant Diamond / Shining Pearl, for example, uses its own sprites for the Sinnoh Dex, and the rest use Pokémon HOME sprites (`img.pokemondb.net/sprites/home/normal/2x/<slug>.jpg`), which exist for every species.
 
@@ -206,12 +249,15 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 - **No offline mode.** There is no service worker, and the sprites load from the web, so cards show without images offline.
 - **History only knows catches that have a date.** Entries set to `true` by hand, or imported that way, are caught but undated.
 - **Mixed sprite styles** where a game has its own art for some entries and Pokémon HOME art for the rest.
+- **Regional forms cover one game**, the Z-A test copy. Every other game is Dex only.
+- **Evolution lines leave out regional forms.** A form's detail sheet shows the base Pokémon's line.
+- **Game modes are not backed up.** Set them again after moving to another device.
 - **Version-exclusive badges** are only present for the games listed above. Brilliant Diamond / Shining Pearl badges cover the Sinnoh entries but not the added National Dex entries.
 - **Sprite URLs** point at a third-party server. If it moves or blocks hotlinking, images disappear (the app still works).
 
 ## Status and roadmap
 
-- **In progress: regional forms.** The `regional-forms-test` branch adds regional forms (Alolan, Galarian, Hisuian) as their own entries, with the same dex number as the base form but their own sprite and check. It also adds a three-way Dex / Forms / Hidden setting per game in Manage games, and two completion charts, "Dex entries" and "Total forms". The branch uses a copy of the Z-A dex as a test game, so the real Z-A list is unchanged. It has not been merged.
+- **On trial: regional forms.** Forms mode and the completion charts are being tried out in the Legends: Z-A (Forms test) game, a separate copy of the Z-A dex. The regular Z-A list is unchanged.
 - **Ideas:** a per-game import that merges instead of replaces, version-exclusive badges for the Brilliant Diamond / Shining Pearl National Dex, and rolling forms out to other games once the trial is settled.
 
 ## Working on this repo
