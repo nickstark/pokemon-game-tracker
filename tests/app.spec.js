@@ -133,7 +133,7 @@ test.describe('search and filter', () => {
 });
 
 test.describe('regional forms', () => {
-  test('Forms mode counts forms, Dex mode hides them but keeps their checks', async ({ page }) => {
+  test('Forms mode counts each form, Dex mode counts a species once for any form', async ({ page }) => {
     await open(page, save('legends-za-forms', { raichu: DATE, 'raichu-alolan': DATE, 'meowth-galarian': DATE }));
     await expect(page.locator('.card')).toHaveCount(380);
     await expect(page.locator('#chartDex')).toContainText('2 / 364');
@@ -144,11 +144,55 @@ test.describe('regional forms', () => {
     await openManageGames(page);
     await setMode(page, 'Z-A · Forms test', 'Dex').click();
     await expect(page.locator('.card')).toHaveCount(364);
-    await expect(page.locator('#chartDex')).toContainText('1 / 364');
+    await expect(page.locator('#chartDex')).toContainText('2 / 364');
     await expect(page.locator('#chartForms')).toBeHidden();
+    await expect(page.locator('.game-row').filter({ hasText: 'Forms test' })).toContainText('2 / 364');
+    await expect(page.locator('#count-lumiose')).toHaveText('1 / 232');
+    await expect(card(page, 'meowth')).toHaveClass(/caught/); // only its Galarian form is caught
 
     await setMode(page, 'Z-A · Forms test', 'Forms').click();
     await expect(page.locator('#chartForms')).toContainText('3 / 380');
+  });
+
+  test('in Dex mode the sheet logs the exact form', async ({ page }) => {
+    await open(page, save('legends-za-forms', { 'raichu-alolan': DATE }, { gameModes: { 'legends-za-forms': 'dex' } }));
+    const line = page.locator('#detailLineRow .line-member');
+    const button = page.locator('#detailToggleBtn');
+
+    // Opens on the caught form. Unmarking it clears the species, and undo brings both back.
+    await card(page, 'raichu').click();
+    await expect(page.locator('#detailName')).toHaveText('Alolan Raichu');
+    await expect(line).toHaveText(['Pichu', 'Pikachu', 'Raichu', 'Alolan Raichu']);
+    await button.click();
+    await expect(card(page, 'raichu')).not.toHaveClass(/caught/);
+    await undo(page).click();
+    await expect(card(page, 'raichu')).toHaveClass(/caught/);
+    await page.click('#detailModalClose');
+
+    // Logging a form of an uncaught species.
+    await card(page, 'meowth').click();
+    await expect(page.locator('#detailName')).toHaveText('Meowth');
+    await expect(line).toHaveText(['Meowth', 'Alolan Meowth', 'Galarian Meowth', 'Persian', 'Alolan Persian', 'Perrserker']);
+    await line.nth(2).click();
+    await button.click();
+    await expect(page.locator('#detailLineRow .caught')).toHaveText(['Galarian Meowth']);
+    await expect(card(page, 'meowth')).toHaveClass(/caught/);
+    expect(Object.keys((await stored(page)).games['legends-za-forms'].caught).sort())
+      .toEqual(['meowth-galarian', 'raichu-alolan']);
+  });
+
+  test('in Forms mode cards stay separate', async ({ page }) => {
+    await open(page, save('legends-za-forms', { 'raichu-alolan': DATE }));
+    await expect(card(page, 'raichu')).not.toHaveClass(/caught/);
+    await card(page, 'raichu').click();
+    await expect(page.locator('#detailName')).toHaveText('Raichu');
+    await expect(page.locator('#detailLineRow .caught')).toHaveText(['Alolan Raichu']);
+    await page.click('#detailModalClose');
+    await card(page, 'stunfisk').click(); // forms, but no evolutions
+    await expect(page.locator('#detailLineRow .line-member')).toHaveText(['Stunfisk', 'Galarian Stunfisk']);
+    await page.click('#detailModalClose');
+    await card(page, 'mewtwo').click(); // neither
+    await expect(page.locator('#detailLineSection')).toBeHidden();
   });
 
   test('a hidden game leaves the menu, also after a reload', async ({ page }) => {
