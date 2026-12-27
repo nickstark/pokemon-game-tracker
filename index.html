@@ -556,6 +556,36 @@
     padding: 20px 0;
   }
 
+  .undo-toast {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 8px 8px 8px 16px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    font-size: 0.86rem;
+  }
+  .undo-toast.open { display: flex; }
+  .undo-toast button {
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--chip-bg);
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    cursor: pointer;
+  }
   #searchFab {
     position: fixed;
     right: 18px;
@@ -644,6 +674,11 @@
 <main id="main"></main>
 
 <button id="searchFab" aria-label="Clear and focus search" title="Clear and focus search">&#128269;</button>
+
+<div class="undo-toast" id="undoToast">
+  <span id="undoText" role="status"></span>
+  <button type="button" id="undoBtn">Undo</button>
+</div>
 
 <div class="modal-overlay" id="detailModalOverlay">
   <div class="modal-sheet">
@@ -754,8 +789,13 @@ function isCaught(slug) {
 }
 
 function toggleCaught(slug) {
+  setCaught(slug, isCaught(slug) ? undefined : Date.now());
+}
+
+// value: a timestamp, true (caught, date unknown) or undefined (not caught)
+function setCaught(slug, value) {
   const map = currentCaughtMap();
-  if (map[slug]) delete map[slug]; else map[slug] = Date.now();
+  if (value) map[slug] = value; else delete map[slug];
   saveStore(store);
   updateCardEls(slug);
   updateProgress();
@@ -1004,9 +1044,41 @@ function closeDetailSheet() {
 }
 
 document.getElementById('detailToggleBtn').addEventListener('click', function() {
+  const previous = currentCaughtMap()[openSlug];
   toggleCaught(openSlug);
   renderDetailSheet();
+  showUndo(openSlug, previous);
 });
+
+// ---------- Undo ----------
+// Covers the last tap on the caught button. Undo puts back the exact earlier value, so a Pokémon
+// unmarked by mistake keeps its original catch date.
+const UNDO_MS = 6000;
+let undoAction = null; // { slug, previous }
+let undoTimer = null;
+
+function showUndo(slug, previous) {
+  undoAction = { slug: slug, previous: previous };
+  const name = currentGame().species[slug].n;
+  document.getElementById('undoText').textContent = isCaught(slug) ? name + ' caught' : name + ' unmarked';
+  document.getElementById('undoToast').classList.add('open');
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, UNDO_MS);
+}
+
+function hideUndo() {
+  clearTimeout(undoTimer);
+  undoAction = null;
+  document.getElementById('undoToast').classList.remove('open');
+}
+
+document.getElementById('undoBtn').addEventListener('click', function() {
+  if (!undoAction) return;
+  setCaught(undoAction.slug, undoAction.previous);
+  hideUndo();
+  renderDetailSheet();
+});
+
 document.getElementById('detailModalClose').addEventListener('click', closeDetailSheet);
 document.getElementById('detailModalOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeDetailSheet();
@@ -1029,6 +1101,7 @@ function renderLegend(game) {
 
 function render() {
   const game = currentGame();
+  hideUndo(); // the game, its mode or its progress has just been replaced
   document.getElementById('gameTitle').textContent = game.label;
   const totalCount = totalUniqueSlugs(game).size;
   let sub = totalCount + ' Pokémon to track';
