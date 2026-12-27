@@ -9,6 +9,7 @@ const GAMES = JSON.parse(html.match(/^const GAMES = (.*);$/m)[1]);
 // Unique Pokémon, then the size of each section.
 const EXPECTED = {
   'sword-shield': [584, [400, 211, 210]],
+  'scarlet-violet': [849, [500, 238, 351]],
   'pokemon-go': [1025, [151, 100, 135, 107, 156, 72, 88, 96, 120]],
   'fire-leaf': [151, [151]],
   'brilliant-shining': [493, [151, 493]],
@@ -60,6 +61,16 @@ for (const [id, game] of Object.entries(GAMES)) {
     });
   });
 }
+
+test('Scarlet & Violet without its forms is the three regional dexes', () => {
+  const { species, sections } = GAMES['scarlet-violet'];
+  const dexes = sections.map(s => s.slugs.filter(slug => !species[slug].b));
+  expect(dexes.map(d => d.length)).toEqual([400, 200, 243]);
+  expect(new Set(dexes.flat()).size).toBe(664);
+  expect(dexes.map(d => [d[0], d[d.length - 1]])).toEqual([
+    ['sprigatito', 'miraidon'], ['spinarak', 'ogerpon'], ['doduo', 'pecharunt'],
+  ]);
+});
 
 test('the forms test game is the Z-A dex plus forms', () => {
   const forms = GAMES['legends-za-forms'];

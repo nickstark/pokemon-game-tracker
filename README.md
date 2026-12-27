@@ -43,6 +43,7 @@ The app is `index.html`, plus a small `sw.js` for offline support. Host it anywh
 | Game | Entries | Sections |
 | --- | --- | --- |
 | Pokémon Sword & Shield | 584 | Galar Dex (400), Isle of Armor (211), Crown Tundra (210). Entries appear in more than one section, so the game total is 584 unique Pokémon |
+| Pokémon Scarlet & Violet | 664, or 849 with forms | Paldea Dex (400, or 500 with forms), The Teal Mask's Kitakami Dex (200, or 238) and The Indigo Disk's Blueberry Dex (243, or 351). Entries appear in more than one section, so the totals count each Pokémon once |
 | Pokémon GO | 1025 | The National Dex split into nine generations, Kanto to Paldea |
 | Pokémon FireRed & LeafGreen | 151 | Kanto |
 | Pokémon Brilliant Diamond & Shining Pearl | 493 | Sinnoh Dex (151) and National Dex (493, includes the Sinnoh entries) |
@@ -50,7 +51,7 @@ The app is `index.html`, plus a small `sw.js` for offline support. Host it anywh
 | Sword & Shield: Gigantamax | 33 | One section with every Gigantamax-capable form. Both Urshifu styles are separate cards |
 | Pokémon Legends: Z-A (Forms test) | 364, or 445 with forms | A trial copy of the Z-A dex plus 81 alternate forms: Lumiose Dex (232, or 289 with forms) and Hyperspace Dex (132, or 156). Its progress is separate from the regular Z-A game |
 
-Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Brilliant Diamond & Shining Pearl and the Gigantamax list (the Sword- and Shield-specific entries). The badges are defined per game, so adding them for another game is only data.
+Version-exclusive badges are shown for Sword & Shield, Scarlet & Violet, FireRed & LeafGreen, Brilliant Diamond & Shining Pearl and the Gigantamax list (the Sword- and Shield-specific entries). The badges are defined per game, so adding them for another game is only data.
 
 ## Using the app
 
@@ -67,11 +68,15 @@ Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Bril
 
 | Mode | What it does |
 | --- | --- |
-| **Dex** | Tracks dex entries only. Alternate forms are not shown or counted separately. The default for regular games |
+| **Dex** | Tracks dex entries only. Alternate forms are not shown or counted separately. The default for games without form data |
 | **Forms** | Also shows and counts alternate forms as their own entries. Only available for games with form data |
 | **Hidden** | Removes the game from the quick-switch menu and keeps its progress. Not available for the current game |
 
-Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms mode. It adds 81 forms:
+Two games have form data, and both start in Forms mode: **Scarlet & Violet** and **Legends: Z-A (Forms test)**. A form is included if the Pokémon keeps it by itself and can be in the game.
+
+### Legends: Z-A forms
+
+This game adds 81 forms:
 
 | Forms | Count |
 | --- | --- |
@@ -85,7 +90,7 @@ Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms 
 | Tatsugiri: Droopy and Stretchy | 2 |
 | Female Meowstic and Indeedee, Low Key Toxtricity, Resolute Keldeo, Hoopa Unbound, 10% Zygarde, Roaming Gimmighoul, Original Color Magearna | 8 |
 
-The regular card stands for the default form, such as Squawkabilly (Green) or Pumpkaboo (Medium). A form is included if the Pokémon keeps it by itself and can be in Z-A.
+The regular card stands for the default form, such as Squawkabilly (Green) or Pumpkaboo (Medium).
 
 **Some forms need Pokémon HOME.** Twenty can't be found in Z-A and have to be transferred in: every Vivillon pattern except Meadow and Garden, Roaming Gimmighoul and Original Color Magearna. Completing "Total forms" depends on them. "Dex entries" doesn't.
 
@@ -95,6 +100,40 @@ These are left out:
 - **Ordinary gender differences**, such as Pyroar's mane.
 
 Some forms belong to a Pokémon you can only catch once, such as Keldeo, Hoopa and Zygarde. Switch its form and mark each one as you go.
+
+### Scarlet & Violet forms
+
+This game adds 185 forms:
+
+| Forms | Count |
+| --- | --- |
+| Alcremie: every cream and sweet combination except Vanilla Cream with Strawberry, which is the regular card | 62 |
+| Regional: Hisuian (16), Alolan (15), Galarian (5), Blaze, Aqua and Kantonian Tauros, Johtonian Wooper | 40 |
+| Vivillon: every pattern except Fancy, which is the regular card | 19 |
+| Flabébé, Floette and Florges: Blue, Yellow, Orange and White flowers | 12 |
+| Pikachu's caps | 8 |
+| Minior: every core colour except Red | 6 |
+| Deerling and Sawsbuck: Summer, Autumn and Winter | 6 |
+| Rotom: Heat, Wash, Frost, Fan and Mow | 5 |
+| Antique Sinistea and Polteageist, Artisan Poltchageist, Masterpiece Sinistcha | 4 |
+| Female Meowstic, Indeedee, Basculegion and Oinkologne | 4 |
+| Oricorio: Pom-Pom, Pa'u and Sensu | 3 |
+| Squawkabilly: Blue, Yellow and White plumages | 3 |
+| Basculin (Blue- and White-Striped), Lycanroc (Midnight and Dusk), Tatsugiri (Droopy and Stretchy), East Sea Shellos and Gastrodon | 8 |
+| Low Key Toxtricity, Family of Three Maushold, Three-Segment Dudunsparce, Bloodmoon Ursaluna, Roaming Gimmighoul | 5 |
+
+The regular Wooper and Tauros cards are the Paldean ones (Combat Breed for Tauros), as in the Paldea Dex. The Blueberry Dex shows Kantonian Tauros in the game, but the two dexes share one card here.
+
+**Some entries need another game.** These 25 forms can only be transferred from Pokémon HOME: Pikachu's eight caps, Alolan Raichu, Galarian Weezing, Poké Ball Vivillon, Roaming Gimmighoul and the Hisuian forms other than Growlithe, Arcanine and Qwilfish. The regular Ursaluna also has to be transferred, but catching Bloodmoon Ursaluna in Kitakami completes its dex entry. The other Vivillon patterns need postcards from Pokémon GO.
+
+These are left out:
+
+- **Pokémon that aren't in any of the three dexes:** the Snacksworth legendaries, Meloetta, Perrserker and those that can only be transferred in, such as Mewtwo.
+- **Temporary forms and forms that depend on a held item:** Ogerpon's masks, Terapagos's Terastal and Stellar Forms, Hero Form Palafin and similar battle changes.
+- **Forms that look the same:** Own Tempo Rockruff, and the patterns that Scatterbug and Spewpa carry.
+- **Ordinary gender differences**, such as Pyroar's mane.
+
+### How the modes work
 
 In Forms mode:
 
@@ -219,7 +258,7 @@ node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.m
 
 ## Data model
 
-Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`, `legends-za-forms`):
+Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `scarlet-violet`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`, `legends-za-forms`):
 
 ```js
 {
@@ -290,6 +329,7 @@ Use a different sprite folder when a game has its own art. Brilliant Diamond / S
 - **Generation boundaries for GO:** National Dex ranges (1–151, 152–251, 252–386, 387–493, 494–649, 650–721, 722–809, 810–905, 906–1025).
 - **Legends: Z-A and Gigantamax checks:** Nintendo Life and Bulbapedia, cross-checked against Pokémon DB.
 - **Z-A alternate forms:** Serebii's form change and transfer-only lists, and each Pokémon's Bulbapedia page.
+- **Scarlet & Violet:** the dex order was checked against both Pokémon DB and Serebii. Version exclusives, transfer-only forms and form changes come from Serebii's Scarlet & Violet pages, and form types from PokeAPI.
 - **Links on the detail sheet:** [Serebii](https://www.serebii.net/).
 
 The data was assembled with one-off scripts that are not kept in this repo. If you regenerate or extend it, verify the lists against the sources above before shipping, since dex membership and version exclusives are easy to get subtly wrong.
@@ -303,7 +343,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 - **Offline, only sprites you have seen are available.** Other cards show without an image. The app has to be opened online once first.
 - **Some catches have no date.** Entries set to `true` by hand, or imported that way, appear in History under "Date unknown" instead of a day.
 - **Mixed sprite styles** where a game has its own art for some entries and Pokémon HOME art for the rest.
-- **Forms cover one game**, the Z-A test copy. Every other game is Dex only.
+- **Forms cover two games**, Scarlet & Violet and the Z-A test copy. Every other game is Dex only.
 - **The detail sheet doesn't show what evolves into what.** It lists the whole line, but not, for example, that only Galarian Meowth evolves into Perrserker.
 - **Game modes are not backed up.** Set them again after moving to another device.
 - **Version-exclusive badges** are only present for the games listed above. Brilliant Diamond / Shining Pearl badges cover the Sinnoh entries but not the added National Dex entries.
@@ -311,7 +351,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 
 ## Status and roadmap
 
-- **On trial: forms.** Forms mode is being tried out in the Legends: Z-A (Forms test) game, a separate copy of the Z-A dex. The regular Z-A list is unchanged.
+- **On trial: forms.** Forms mode is being tried out in the Legends: Z-A (Forms test) game, a separate copy of the Z-A dex. The regular Z-A list is unchanged. Scarlet & Violet has forms built in, without a separate copy.
 - **Ideas:** a per-game import that merges instead of replaces, version-exclusive badges for the Brilliant Diamond / Shining Pearl National Dex, and rolling forms out to other games once the trial is settled.
 
 ## Working on this repo
