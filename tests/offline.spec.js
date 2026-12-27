@@ -83,6 +83,20 @@ test('a server error or stalled connection falls back to the saved page', async 
   await expect(page).toHaveTitle('v1');
 });
 
+test('when storage is full, sprites make way for a new version of the page', async ({ page, context }) => {
+  await page.reload();
+  await expect.poll(async () => (await savedSprites(page)).length).toBeGreaterThan(5);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(site.url).origin, quotaSize: 20e6 });
+
+  site.title = 'v2';
+  await page.reload();
+  await expect(page).toHaveTitle('v2');
+  await goOffline();
+  await page.reload();
+  await expect(page).toHaveTitle('v2');
+});
+
 test('a broken sprite is not kept', async ({ page }) => {
   // New addresses, so sprites from the first visit can't be mistaken for these.
   site.spritePath = 'sprite-broken';

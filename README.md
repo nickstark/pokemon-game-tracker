@@ -185,7 +185,7 @@ A file opened directly and the same page served over HTTP have separate saved da
 **Offline support.** `sw.js` is a service worker, a script the browser runs between the app and the network. It needs HTTPS or `localhost`, so it does nothing when you open the file directly.
 
 - **The page** always comes from the network when there is one. The saved copy is used when you are offline, when the server has an error, or when there is no answer within 4 seconds.
-- **Sprites** are saved as you see them and then loaded from the saved copy.
+- **Sprites** are saved as you see them and then loaded from the saved copy. Some browsers count each one as several MB of storage. If the page itself no longer fits, the saved sprites are cleared to make room and build up again as you browse.
 - If you change what is cached or how, raise the version number in the cache name in `sw.js` so old copies are cleared. The sprite cache name is also used in `index.html`.
 
 **Updating an installed copy.** The app gets the latest version each time it opens with a working connection. If an old version shows, force-quit the app and reopen it once GitHub Pages has redeployed. The first update to a version with offline support may take a second try. Do not delete and re-add the icon as a shortcut, because that erases saved progress.
