@@ -31,7 +31,7 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - **Collapsible sections** with their own counts, and a progress bar for the whole game. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
 - **Catch history.** The History button lists what you caught, grouped by day, with undated catches at the end.
 - **Regional forms.** In games with form data, Alolan, Galarian and Hisuian forms can be tracked as their own entries, each with its own sprite and check. See [Regional forms](#regional-forms).
-- **Completion charts.** In Forms mode, two rings under the header show "Dex entries" and "Total forms".
+- **Completion charts.** A "Dex entries" ring under the header shows how much of the game's dex you have caught. Forms mode adds a second ring, "Total forms".
 - **Manage games.** Set each game to Dex, Forms or Hidden. Hidden games leave the quick-switch menu but keep their progress.
 - **Backup and restore** as a plain JSON file.
 - **Installable.** Home Screen icon, standalone window and dark theme.
@@ -75,7 +75,9 @@ In Forms mode:
 
 - A form sits next to its base Pokémon with the same dex number, a dashed border and a tag such as "Alolan". It has its own check, so catching Raichu does not catch Alolan Raichu.
 - The header progress bar and the section counts include the forms.
-- Two completion charts appear under the header, and are hidden while you search. **Dex entries** counts a Pokémon once if any of its forms is caught. **Total forms** counts every card.
+- A second completion chart, **Total forms**, appears next to **Dex entries** and counts every card. Dex entries counts a Pokémon once if any of its forms is caught.
+
+In Dex mode only the Dex entries chart is shown. The charts are hidden while you search.
 
 Switching a game back to Dex hides its forms but keeps their checks, so they return if you switch to Forms again. History still lists caught forms in Dex mode.
 
@@ -257,7 +259,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 
 ## Status and roadmap
 
-- **On trial: regional forms.** Forms mode and the completion charts are being tried out in the Legends: Z-A (Forms test) game, a separate copy of the Z-A dex. The regular Z-A list is unchanged.
+- **On trial: regional forms.** Forms mode is being tried out in the Legends: Z-A (Forms test) game, a separate copy of the Z-A dex. The regular Z-A list is unchanged.
 - **Ideas:** a per-game import that merges instead of replaces, version-exclusive badges for the Brilliant Diamond / Shining Pearl National Dex, and rolling forms out to other games once the trial is settled.
 
 ## Working on this repo
