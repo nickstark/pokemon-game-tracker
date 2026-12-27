@@ -438,14 +438,14 @@
     font-size: 1rem;
     cursor: pointer;
   }
-  .chain-row {
+  .line-row {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     flex-wrap: wrap;
     gap: 6px;
     justify-content: center;
   }
-  .chain-member {
+  .line-member {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -457,30 +457,26 @@
     cursor: pointer;
     width: 84px;
   }
-  .chain-member.caught {
+  .line-member.caught {
     background: var(--caught-bg);
     border-color: var(--caught-border);
   }
-  .chain-member.current {
+  .line-member.current {
     border-color: var(--accent);
     border-width: 3px;
   }
-  .chain-member img {
+  .line-member img {
     width: 48px;
     height: 48px;
     object-fit: contain;
     filter: grayscale(1);
     opacity: 0.5;
   }
-  .chain-member.caught img { filter: none; opacity: 1; }
-  .chain-member .name {
+  .line-member.caught img { filter: none; opacity: 1; }
+  .line-member .name {
     font-size: 0.64rem;
     margin-top: 3px;
     line-height: 1.15;
-  }
-  .chain-arrow {
-    color: var(--text-dim);
-    font-size: 1rem;
   }
 
   .detail-main {
@@ -516,11 +512,11 @@
     color: #fff;
   }
   .detail-toggle-btn:active { opacity: 0.85; }
-  .detail-evo-section {
+  .detail-line-section {
     border-top: 1px solid var(--border);
     padding-top: 14px;
   }
-  .detail-evo-label {
+  .detail-line-label {
     font-size: 0.75rem;
     color: var(--text-dim);
     text-align: center;
@@ -672,9 +668,9 @@
       <button class="detail-toggle-btn" id="detailToggleBtn">Mark as caught</button>
       <a id="detailDbLink" class="detail-db-link" href="#" target="_blank" rel="noopener">View on Serebii &#8599;</a>
     </div>
-    <div id="detailEvoSection" class="detail-evo-section">
-      <div class="detail-evo-label">Evolution line</div>
-      <div class="chain-row" id="detailEvoRow"></div>
+    <div id="detailLineSection" class="detail-line-section">
+      <div class="detail-line-label">Evolutions and forms</div>
+      <div class="line-row" id="detailLineRow"></div>
     </div>
   </div>
 </div>
@@ -779,8 +775,10 @@ function toggleCaught(slug) {
 }
 
 function updateCardEls(slug) {
-  document.querySelectorAll('.card[data-slug="' + slug + '"]').forEach(function(el) {
-    el.classList.toggle('caught', isCaught(slug));
+  formsOf(currentGame(), slug).forEach(function(form) { // in Dex mode a form also changes its base's card
+    document.querySelectorAll('.card[data-slug="' + form + '"]').forEach(function(el) {
+      el.classList.toggle('caught', countsAsCaught(currentGame(), form));
+    });
   });
 }
 
@@ -792,7 +790,7 @@ let viewMode = "all";
 // ---------- Forms (regional variants) ----------
 // A variant is a species entry with `b` (base slug) and `fl` (form label, e.g. "Alolan").
 // Variants share their base's dex number, have their own image, and their own caught check.
-// A game's form mode is "dex" (variants ignored), "formdex" (variants shown + counted) or "hidden".
+// A game's form mode is "dex" (one entry per species, caught if any of its forms is), "formdex" (variants shown + counted) or "hidden".
 Object.keys(GAMES).forEach(function(gid) { GAMES[gid].id = gid; });
 
 function hasForms(game) {
@@ -817,6 +815,27 @@ function isVariantSlug(game, slug) {
   return !!(sp && sp.b);
 }
 
+// A species' base slug followed by its variants, given any one of them.
+function formsOf(game, slug) {
+  if (!game._formsOf) {
+    game._formsOf = {};
+    Object.keys(game.species).forEach(function(k) {
+      const base = game.species[k].b;
+      if (base) (game._formsOf[base] = game._formsOf[base] || [base]).push(k);
+    });
+  }
+  const base = game.species[slug].b || slug;
+  return game._formsOf[base] || [base];
+}
+
+// Whether a card shows and counts as caught. Forms mode looks at that exact form; in Dex mode any form
+// of the species will do. Only the display differs: each form always keeps its own saved check.
+function countsAsCaught(game, slug) {
+  const caught = (store.games[game.id] && store.games[game.id].caught) || {};
+  if (formsOn(game)) return !!caught[slug];
+  return formsOf(game, slug).some(function(form) { return !!caught[form]; });
+}
+
 // Slugs that count/display for this game's current mode.
 function activeSlugs(game, slugs) {
   if (formsOn(game)) return slugs;
@@ -834,7 +853,7 @@ function updateProgress() {
   game.sections.forEach(function(s) {
     let c = 0;
     const act = activeSlugs(game, s.slugs);
-    act.forEach(function(slug) { if (isCaught(slug)) c++; });
+    act.forEach(function(slug) { if (countsAsCaught(game, slug)) c++; });
     const el = document.getElementById('count-' + s.id);
     if (el) el.textContent = c + ' / ' + act.length;
   });
@@ -867,7 +886,7 @@ function updateCharts() {
   slugs.forEach(function(slug) {
     const sp = game.species[slug];
     const key = sp.b || slug;
-    const got = isCaught(slug);
+    const got = countsAsCaught(game, slug);
     if (got) formsCaught++;
     entries[key] = entries[key] || got;
   });
@@ -908,7 +927,7 @@ function buildSection(game, section) {
     if (!sp.b) entryNum++;
     const displayNum = sp.num ? sp.num : entryNum;
     const card = document.createElement('div');
-    card.className = 'card' + (sp.b ? ' variant' : '') + (isCaught(slug) ? ' caught' : '');
+    card.className = 'card' + (sp.b ? ' variant' : '') + (countsAsCaught(game, slug) ? ' caught' : '');
     card.dataset.slug = slug;
     card.dataset.name = sp.n.toLowerCase();
     let badgeHtml = '';
@@ -921,7 +940,7 @@ function buildSection(game, section) {
       '<img src="' + sp.i + '" alt="' + sp.n + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
       '<div class="name">' + sp.n + '</div>' +
       badgeHtml;
-    card.addEventListener('click', function() { openDetailSheet(slug); });
+    card.addEventListener('click', function() { openDetailSheet(formToOpen(slug)); });
     grid.appendChild(card);
   });
 
@@ -948,32 +967,35 @@ function renderDetailSheet() {
   toggleBtn.textContent = caught ? 'Caught ✓' : 'Mark as caught';
   toggleBtn.className = 'detail-toggle-btn' + (caught ? ' caught' : '');
 
-  const evoSection = document.getElementById('detailEvoSection');
-  const evoRow = document.getElementById('detailEvoRow');
-  evoRow.innerHTML = '';
-  const members = sp.c && game.chains ? game.chains[sp.c] : null;
-  if (members && members.length > 1) {
-    evoSection.style.display = '';
-    members.forEach(function(slug, i) {
-      const msp = game.species[slug];
-      if (!msp) return;
-      if (i > 0) {
-        const arrow = document.createElement('span');
-        arrow.className = 'chain-arrow';
-        arrow.innerHTML = '&#8594;';
-        evoRow.appendChild(arrow);
-      }
-      const el = document.createElement('div');
-      el.className = 'chain-member' + (isCaught(slug) ? ' caught' : '') + (slug === openSlug ? ' current' : '');
-      el.innerHTML =
-        '<img src="' + msp.i + '" alt="' + msp.n + '" onerror="this.style.visibility=\'hidden\'">' +
-        '<div class="name">' + msp.n + '</div>';
-      el.addEventListener('click', function() { openSlug = slug; renderDetailSheet(); });
-      evoRow.appendChild(el);
-    });
-  } else {
-    evoSection.style.display = 'none';
-  }
+  // Every evolution and every form of each, in both modes, so the exact one can be logged.
+  const line = (sp.c && game.chains && game.chains[sp.c]) || [openSlug];
+  const members = [];
+  line.forEach(function(slug) {
+    if (game.species[slug]) members.push.apply(members, formsOf(game, slug));
+  });
+  const row = document.getElementById('detailLineRow');
+  row.innerHTML = '';
+  members.forEach(function(slug) { row.appendChild(buildLineMember(game, slug)); });
+  document.getElementById('detailLineSection').style.display = members.length > 1 ? '' : 'none';
+}
+
+// One Pokémon in the sheet's list. Tapping it switches the sheet to it.
+function buildLineMember(game, slug) {
+  const sp = game.species[slug];
+  const el = document.createElement('div');
+  el.className = 'line-member' + (isCaught(slug) ? ' caught' : '') + (slug === openSlug ? ' current' : '');
+  el.innerHTML =
+    '<img src="' + sp.i + '" alt="' + sp.n + '" onerror="this.style.visibility=\'hidden\'">' +
+    '<div class="name">' + sp.n + '</div>';
+  el.addEventListener('click', function() { openSlug = slug; renderDetailSheet(); });
+  return el;
+}
+
+// In Dex mode a card stands for all forms of a species, so open it on the one that was caught.
+function formToOpen(slug) {
+  const game = currentGame();
+  if (formsOn(game) || isCaught(slug)) return slug;
+  return formsOf(game, slug).find(isCaught) || slug;
 }
 
 function openDetailSheet(slug) {
@@ -1134,10 +1156,9 @@ function renderGamesList() {
   list.innerHTML = '';
   Object.keys(GAMES).forEach(function(gid) {
     const game = GAMES[gid];
-    const caughtMap = (store.games[gid] && store.games[gid].caught) || {};
     const all = totalUniqueSlugs(game);
     let c = 0;
-    all.forEach(function(slug) { if (caughtMap[slug]) c++; });
+    all.forEach(function(slug) { if (countsAsCaught(game, slug)) c++; });
     const isCurrent = gid === currentGameId();
     const mode = gameMode(gid);
     const row = document.createElement('div');

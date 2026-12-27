@@ -25,7 +25,7 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - **One check per Pokémon, per game.** Every game keeps its own progress. Catching Pikachu in one game never touches another game, because the games have separate Pokédexes.
 - **Linked entries inside a game.** A Pokémon that appears in several dexes of the same game is one shared check. Tick it in the Galar dex and it is ticked in the Isle of Armor and Crown Tundra dexes too. Progress counts each Pokémon once.
 - **Sprites on every card**, loaded from Pokémon DB. Dex numbers, version-exclusive badges and a green check on caught cards.
-- **Detail sheet.** Tapping a card opens a bottom sheet with the sprite, a caught toggle, the full evolution line (each member is tappable) and a link to the Pokémon's Serebii page. Marking something caught takes a deliberate tap in the sheet, so a stray tap on the grid can't change your progress.
+- **Detail sheet.** Tapping a card opens a bottom sheet with the sprite, a caught toggle, every evolution and regional form in its line (each one is tappable) and a link to the Pokémon's Serebii page. Marking something caught takes a deliberate tap in the sheet, so a stray tap on the grid can't change your progress.
 - **Search** with a clear button. Search ignores the "Not caught" filter, so a search always shows every match. The floating button in the lower right clears the search, focuses it and jumps back to the top.
 - **All / Not caught** toggle in one tap.
 - **Collapsible sections** with their own counts. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
@@ -56,7 +56,7 @@ Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Bril
 - **Catch a Pokémon:** tap its card, then tap "Mark as caught" in the sheet. Tap again to undo.
 - **Find one:** type in the search box. Names match anywhere in the name.
 - **See what's left:** set the toggle to "Not caught".
-- **See evolutions:** open a card. Tapping an evolution in the sheet opens that Pokémon's sheet.
+- **See evolutions:** open a card. The sheet lists the whole evolution line, including regional forms. Tap one to open it.
 - **Check your log:** History in the header.
 
 ## Regional forms
@@ -77,9 +77,16 @@ In Forms mode:
 - The section counts include the forms.
 - A second completion chart, **Total forms**, appears next to **Dex entries** and counts every card. Dex entries counts a Pokémon once if any of its forms is caught.
 
-In Dex mode only the Dex entries chart is shown. The charts are hidden while you search.
+In Dex mode:
 
-Switching a game back to Dex hides its forms but keeps their checks, so they return if you switch to Forms again. History still lists caught forms in Dex mode.
+- Each species has one card, which is caught if any of its forms is. Catching only Alolan Raichu marks Raichu as caught.
+- Only the Dex entries chart is shown.
+
+In both modes, the detail sheet lists every evolution and form in the line, and highlights the ones you have caught. Tap one to switch to it, then mark it as caught. In Dex mode, a card opens on the form you have caught, if it isn't the regular one.
+
+The charts are hidden while you search.
+
+Switching modes never changes what you have logged, because every form keeps its own check. To clear a species in Dex mode, unmark each of its caught forms. History lists the exact forms you caught in both modes.
 
 ## Backups: export and import
 
@@ -215,9 +222,9 @@ How the pieces behave:
 
 - **The slug is the identity.** It is the key in `species`, the value in `sections[].slugs`, and the key in the caught map. A Pokémon listed in several sections is a single shared check.
 - **Dex number on a card** is `num` if set, otherwise its position (starting at 1) within its section. Regional forms are skipped when counting positions and reuse the number of the entry before them. So a regional dex section is numbered by its own order. The GO sections set `num` to the national number, and the Brilliant Diamond / Shining Pearl National section lists every entry in national order starting at 1, so both show national numbers.
-- **Progress** counts unique slugs across all sections, so overlapping dexes aren't double counted. Regional forms count only in Forms mode.
+- **Progress** counts unique slugs across all sections, so overlapping dexes aren't double counted. In Forms mode each regional form counts separately. In Dex mode a species counts once if any of its forms is caught.
 - **Regional forms** are any species with `b`. A game with at least one can use Forms mode. The Serebii link on a form's detail sheet goes to the base Pokémon's page.
-- **Evolution lines** come from `chains`. A species points at its chain with `c`. The detail sheet shows only members that exist in that game.
+- **Evolution lines** come from `chains`. A species points at its chain with `c`. The detail sheet lists the members that exist in that game, each followed by its regional forms, so chains only need base slugs.
 - **Badges** show when a species has `v` and the game defines that key in `versionBadges`. The legend under the header is built from the same list.
 - **Sprites** are image URLs loaded at runtime. A failed image is simply hidden, never an error.
 
@@ -252,7 +259,7 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 - **Some catches have no date.** Entries set to `true` by hand, or imported that way, appear in History under "Date unknown" instead of a day.
 - **Mixed sprite styles** where a game has its own art for some entries and Pokémon HOME art for the rest.
 - **Regional forms cover one game**, the Z-A test copy. Every other game is Dex only.
-- **Evolution lines leave out regional forms.** A form's detail sheet shows the base Pokémon's line.
+- **The detail sheet doesn't show what evolves into what.** It lists the whole line, but not, for example, that only Galarian Meowth evolves into Perrserker.
 - **Game modes are not backed up.** Set them again after moving to another device.
 - **Version-exclusive badges** are only present for the games listed above. Brilliant Diamond / Shining Pearl badges cover the Sinnoh entries but not the added National Dex entries.
 - **Sprite URLs** point at a third-party server. If it moves or blocks hotlinking, images disappear (the app still works).
