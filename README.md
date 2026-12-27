@@ -58,6 +58,7 @@ Version-exclusive badges are shown for Sword & Shield, FireRed & LeafGreen, Bril
 - **Find one:** type in the search box. Names match anywhere in the name.
 - **See what's left:** set the toggle to "Not caught".
 - **See evolutions:** open a card. The sheet lists the whole evolution line, including alternate forms. Tap one to open it.
+- **Find its box:** open a card. "Box position" shows the box, row and column it has when you store the whole dex in order, in boxes of 5 rows of 6. Each section starts a new box, and box numbers carry on from the section before. In Forms mode every form has its own slot; in Dex mode a species has one. A Pokémon listed in several sections shows a position for each.
 - **Check your log:** History in the header.
 
 ## Forms

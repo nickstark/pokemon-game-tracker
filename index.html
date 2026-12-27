@@ -417,6 +417,17 @@
     font-size: 1rem;
     cursor: pointer;
   }
+  .detail-line-section + .detail-line-section { margin-top: 14px; }
+  .box-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 4px 0;
+    font-size: 0.82rem;
+  }
+  .box-row .box-section { color: var(--text-dim); }
+  .box-row .box-place { font-weight: 600; }
   .line-row {
     display: flex;
     align-items: stretch;
@@ -684,6 +695,10 @@
     <div id="detailLineSection" class="detail-line-section">
       <div class="detail-line-label">Evolutions and forms</div>
       <div class="line-row" id="detailLineRow"></div>
+    </div>
+    <div class="detail-line-section">
+      <div class="detail-line-label">Box position</div>
+      <div id="detailBoxes"></div>
     </div>
   </div>
 </div>
@@ -1032,6 +1047,37 @@ function renderDetailSheet() {
   row.innerHTML = '';
   members.forEach(function(slug) { row.appendChild(buildLineMember(game, slug)); });
   document.getElementById('detailLineSection').style.display = members.length > 1 ? '' : 'none';
+
+  document.getElementById('detailBoxes').innerHTML = boxPositions(game, openSlug).map(function(p) {
+    return '<div class="box-row"><span class="box-section">' + p.section + '</span>' +
+      '<span class="box-place">Box ' + p.box + ' · Row ' + p.row + ' · Column ' + p.column + '</span></div>';
+  }).join('');
+}
+
+// Where a Pokémon goes when the whole dex is stored in order, one place per section that lists it.
+// Every section starts a new box, and box numbers carry on from the section before. In Dex mode
+// a species has one slot, shared by all its forms.
+const BOX_ROWS = 5;
+const BOX_COLUMNS = 6;
+function boxPositions(game, slug) {
+  const wanted = formsOn(game) ? slug : game.species[slug].b || slug;
+  const size = BOX_ROWS * BOX_COLUMNS;
+  const found = [];
+  let boxesBefore = 0;
+  game.sections.forEach(function(section) {
+    const slugs = activeSlugs(game, section.slugs);
+    const i = slugs.indexOf(wanted);
+    if (i !== -1) {
+      found.push({
+        section: section.label,
+        box: boxesBefore + Math.floor(i / size) + 1,
+        row: Math.floor(i % size / BOX_COLUMNS) + 1,
+        column: i % BOX_COLUMNS + 1
+      });
+    }
+    boxesBefore += Math.ceil(slugs.length / size);
+  });
+  return found;
 }
 
 // One Pokémon in the sheet's list. Tapping it switches the sheet to it.

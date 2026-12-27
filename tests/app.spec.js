@@ -232,6 +232,47 @@ test.describe('regional forms', () => {
   });
 });
 
+test.describe('box position', () => {
+  const boxes = page => page.locator('#detailBoxes .box-row');
+  const openCard = (page, slug) => page.evaluate(s => openDetailSheet(s), slug);
+  // The slug at a 1-based place in a section, in the current mode.
+  const at = (page, section, place) => page.evaluate(([s, p]) =>
+    activeSlugs(currentGame(), currentGame().sections[s].slugs)[p - 1], [section, place]);
+
+  test('counts every form, and each section starts a new box', async ({ page }) => {
+    await open(page, save('legends-za'));
+    for (const [section, place, text] of [
+      [0, 1, 'Box 1 · Row 1 · Column 1'],
+      [0, 6, 'Box 1 · Row 1 · Column 6'],
+      [0, 7, 'Box 1 · Row 2 · Column 1'],
+      [0, 30, 'Box 1 · Row 5 · Column 6'],
+      [0, 34, 'Box 2 · Row 1 · Column 4'],
+      [0, 289, 'Box 10 · Row 4 · Column 1'],
+      [1, 1, 'Box 11 · Row 1 · Column 1'],
+    ]) {
+      await openCard(page, await at(page, section, place));
+      await expect(boxes(page).locator('.box-place')).toHaveText([text]);
+    }
+  });
+
+  test('in Dex mode all forms share the slot of their species', async ({ page }) => {
+    await open(page, save('legends-za', {}, { gameModes: { 'legends-za': 'dex' } }));
+    await openCard(page, await at(page, 1, 1));
+    await expect(boxes(page)).toContainText(['Box 9 · Row 1 · Column 1']); // 232 species fill 8 boxes
+    await openCard(page, 'raichu');
+    const place = await boxes(page).textContent();
+    await page.locator('#detailLineRow').getByText('Alolan Raichu').click();
+    await expect(boxes(page)).toHaveText([place]);
+  });
+
+  test('a Pokémon in several sections has a place in each', async ({ page }) => {
+    await open(page, save('brilliant-shining'));
+    await openCard(page, 'turtwig');
+    await expect(boxes(page)).toHaveText([
+      'Sinnoh DexBox 1 · Row 1 · Column 1', 'National DexBox 19 · Row 5 · Column 3']); // after 6 Sinnoh boxes: #387 is 12 boxes and 27 slots in
+  });
+});
+
 test.describe('saved data from older versions', () => {
   test('the enabledGames list becomes game modes', async ({ page }) => {
     await open(page, save('pokemon-go', { pikachu: DATE }, { enabledGames: ['pokemon-go', 'legends-za'] }));
