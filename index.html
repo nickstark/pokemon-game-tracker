@@ -374,6 +374,26 @@
     border-color: var(--caught-border);
   }
   .card.variant { border-style: dashed; }
+  .form-charts { padding: 12px 12px 0; }
+  .chart-row { display: flex; gap: 10px; }
+  .chart-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .ring { flex: none; width: 64px; height: 64px; }
+  .ring .track { stroke: var(--border); }
+  .ring .arc { stroke: var(--caught-border); transition: stroke-dasharray 0.3s ease; }
+  .ring text { fill: var(--text); font-size: 17px; font-weight: 700; }
+  .chart-label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+  .chart-val { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+  .chart-note { font-size: 0.7rem; color: var(--text-dim); margin-top: 6px; text-align: center; }
   .form-tag {
     position: absolute;
     bottom: 3px;
@@ -642,6 +662,14 @@
 
 <div class="legend" id="legendRow" style="display:none"></div>
 
+<div class="form-charts" id="formCharts" style="display:none">
+  <div class="chart-row">
+    <div class="chart-card" id="chartDex"></div>
+    <div class="chart-card" id="chartForms"></div>
+  </div>
+  <div class="chart-note">A dex entry counts once any of its forms is caught.</div>
+</div>
+
 <div class="controls">
   <div class="search-wrap">
     <input type="search" id="searchBox" placeholder="Search Pokemon..." autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
@@ -839,6 +867,44 @@ function updateProgress() {
     const el = document.getElementById('count-' + s.id);
     if (el) el.textContent = c + ' / ' + act.length;
   });
+  updateCharts();
+}
+
+function ringHtml(pct, label, caught, total) {
+  const r = 26, c = 2 * Math.PI * r;
+  const dash = (pct / 100) * c;
+  const aria = label + ': ' + caught + ' of ' + total + ' caught, ' + pct + ' percent';
+  return '<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="' + aria + '">' +
+      '<circle class="track" cx="32" cy="32" r="' + r + '" fill="none" stroke-width="7"/>' +
+      '<circle class="arc" cx="32" cy="32" r="' + r + '" fill="none" stroke-width="7" stroke-linecap="round"' +
+        ' stroke-dasharray="' + dash.toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(-90 32 32)"/>' +
+      '<text x="32" y="38" text-anchor="middle">' + pct + '%</text>' +
+    '</svg>' +
+    '<div><div class="chart-label">' + label + '</div><div class="chart-val">' + caught + ' / ' + total + '</div></div>';
+}
+
+// Two completion charts, shown only in Forms mode: dex entries (any form counts) and total forms.
+function updateCharts() {
+  const game = currentGame();
+  const box = document.getElementById('formCharts');
+  const q = document.getElementById('searchBox').value.trim();
+  if (!formsOn(game) || q) { box.style.display = 'none'; return; }
+  const slugs = Array.from(totalUniqueSlugs(game));
+  const entries = {}; // dex entry (base slug) -> caught if any of its forms is
+  let formsCaught = 0;
+  slugs.forEach(function(slug) {
+    const sp = game.species[slug];
+    const key = sp.b || slug;
+    const got = isCaught(slug);
+    if (got) formsCaught++;
+    entries[key] = entries[key] || got;
+  });
+  const entryKeys = Object.keys(entries);
+  const entriesCaught = entryKeys.filter(function(k) { return entries[k]; }).length;
+  const pct = function(n, t) { return t ? Math.round((n / t) * 100) : 0; };
+  document.getElementById('chartDex').innerHTML = ringHtml(pct(entriesCaught, entryKeys.length), 'Dex entries', entriesCaught, entryKeys.length);
+  document.getElementById('chartForms').innerHTML = ringHtml(pct(formsCaught, slugs.length), 'Total forms', formsCaught, slugs.length);
+  box.style.display = '';
 }
 
 function buildSection(game, section) {
@@ -993,6 +1059,7 @@ function render() {
 
 function applyFilters() {
   const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  updateCharts(); // hidden while searching
   document.querySelectorAll('.card').forEach(function(card) {
     const matchesText = !q || card.dataset.name.indexOf(q) !== -1;
     const caught = card.classList.contains('caught');
