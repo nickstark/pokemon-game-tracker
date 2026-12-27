@@ -279,7 +279,7 @@ test.describe('saved data from older versions', () => {
     const data = await stored(page);
     expect(data.enabledGames).toBeUndefined();
     expect(Object.keys(data.gameModes).sort()).toEqual(
-      ['brilliant-shining', 'fire-leaf', 'sword-shield', 'sword-shield-gmax']);
+      ['brilliant-shining', 'fire-leaf', 'scarlet-violet', 'sword-shield', 'sword-shield-gmax']);
     expect(data.games['pokemon-go'].caught).toEqual({ pikachu: DATE });
   });
 
