@@ -1059,7 +1059,7 @@ let undoTimer = null;
 
 function showUndo(slug, previous) {
   undoAction = { slug: slug, previous: previous };
-  const name = currentGame().species[slug].n;
+  const name = formName(currentGame().species[slug]);
   document.getElementById('undoText').textContent = isCaught(slug) ? name + ' caught' : name + ' unmarked';
   document.getElementById('undoToast').classList.add('open');
   clearTimeout(undoTimer);

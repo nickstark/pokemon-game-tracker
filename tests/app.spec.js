@@ -135,9 +135,9 @@ test.describe('search and filter', () => {
 test.describe('regional forms', () => {
   test('Forms mode counts each form, Dex mode counts a species once for any form', async ({ page }) => {
     await open(page, save('legends-za-forms', { raichu: DATE, 'raichu-alolan': DATE, 'meowth-galarian': DATE }));
-    await expect(page.locator('.card')).toHaveCount(380);
+    await expect(page.locator('.card')).toHaveCount(445);
     await expect(page.locator('#chartDex')).toContainText('2 / 364');
-    await expect(page.locator('#chartForms')).toContainText('3 / 380');
+    await expect(page.locator('#chartForms')).toContainText('3 / 445');
     const number = await card(page, 'raichu').locator('.num').textContent();
     await expect(card(page, 'raichu-alolan').locator('.num')).toHaveText(number);
 
@@ -151,7 +151,7 @@ test.describe('regional forms', () => {
     await expect(card(page, 'meowth')).toHaveClass(/caught/); // only its Galarian form is caught
 
     await setMode(page, 'Z-A · Forms test', 'Forms').click();
-    await expect(page.locator('#chartForms')).toContainText('3 / 380');
+    await expect(page.locator('#chartForms')).toContainText('3 / 445');
   });
 
   test('in Dex mode the sheet logs the exact form', async ({ page }) => {
@@ -193,6 +193,30 @@ test.describe('regional forms', () => {
     await page.click('#detailModalClose');
     await card(page, 'mewtwo').click(); // neither
     await expect(page.locator('#detailLineSection')).toBeHidden();
+  });
+
+  test('other forms are named, searchable and logged separately', async ({ page }) => {
+    await open(page, save('legends-za-forms'));
+    await expect(card(page, 'squawkabilly').locator('.name')).toHaveText('Squawkabilly (Green)');
+    await page.fill('#searchBox', 'squawk');
+    await expect(visibleCards(page)).toHaveCount(4);
+    await page.fill('#searchBox', 'rotom');
+    await expect(visibleCards(page)).toHaveCount(6);
+    await card(page, 'rotom-wash').click();
+    await page.click('#detailToggleBtn');
+    await expect(toast(page)).toContainText('Wash Rotom caught');
+    await expect(card(page, 'rotom')).not.toHaveClass(/caught/);
+    await page.click('#detailModalClose');
+    await page.click('#searchClear');
+
+    await openManageGames(page);
+    await setMode(page, 'Z-A · Forms test', 'Dex').click();
+    await page.click('#gamesModalClose');
+    await expect(card(page, 'rotom')).toHaveClass(/caught/);
+    await expect(card(page, 'squawkabilly').locator('.name')).toHaveText('Squawkabilly');
+    await card(page, 'squawkabilly').click();
+    await expect(page.locator('#detailLineRow .line-member')).toHaveText(
+      ['Squawkabilly (Green)', 'Squawkabilly (Blue)', 'Squawkabilly (Yellow)', 'Squawkabilly (White)']);
   });
 
   test('a hidden game leaves the menu, also after a reload', async ({ page }) => {
