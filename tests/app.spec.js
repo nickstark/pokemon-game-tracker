@@ -134,7 +134,7 @@ test.describe('search and filter', () => {
 
 test.describe('regional forms', () => {
   test('Forms mode counts each form, Dex mode counts a species once for any form', async ({ page }) => {
-    await open(page, save('legends-za-forms', { raichu: DATE, 'raichu-alolan': DATE, 'meowth-galarian': DATE }));
+    await open(page, save('legends-za', { raichu: DATE, 'raichu-alolan': DATE, 'meowth-galarian': DATE }));
     await expect(page.locator('.card')).toHaveCount(445);
     await expect(page.locator('#chartDex')).toContainText('2 / 364');
     await expect(page.locator('#chartForms')).toContainText('3 / 445');
@@ -142,20 +142,20 @@ test.describe('regional forms', () => {
     await expect(card(page, 'raichu-alolan').locator('.num')).toHaveText(number);
 
     await openManageGames(page);
-    await setMode(page, 'Z-A · Forms test', 'Dex').click();
+    await setMode(page, 'Legends Z-A', 'Dex').click();
     await expect(page.locator('.card')).toHaveCount(364);
     await expect(page.locator('#chartDex')).toContainText('2 / 364');
     await expect(page.locator('#chartForms')).toBeHidden();
-    await expect(page.locator('.game-row').filter({ hasText: 'Forms test' })).toContainText('2 / 364');
+    await expect(page.locator('.game-row').filter({ hasText: 'Legends Z-A' })).toContainText('2 / 364');
     await expect(page.locator('#count-lumiose')).toHaveText('1 / 232');
     await expect(card(page, 'meowth')).toHaveClass(/caught/); // only its Galarian form is caught
 
-    await setMode(page, 'Z-A · Forms test', 'Forms').click();
+    await setMode(page, 'Legends Z-A', 'Forms').click();
     await expect(page.locator('#chartForms')).toContainText('3 / 445');
   });
 
   test('in Dex mode the sheet logs the exact form', async ({ page }) => {
-    await open(page, save('legends-za-forms', { 'raichu-alolan': DATE }, { gameModes: { 'legends-za-forms': 'dex' } }));
+    await open(page, save('legends-za', { 'raichu-alolan': DATE }, { gameModes: { 'legends-za': 'dex' } }));
     const line = page.locator('#detailLineRow .line-member');
     const button = page.locator('#detailToggleBtn');
 
@@ -177,12 +177,12 @@ test.describe('regional forms', () => {
     await button.click();
     await expect(page.locator('#detailLineRow .caught')).toHaveText(['Galarian Meowth']);
     await expect(card(page, 'meowth')).toHaveClass(/caught/);
-    expect(Object.keys((await stored(page)).games['legends-za-forms'].caught).sort())
+    expect(Object.keys((await stored(page)).games['legends-za'].caught).sort())
       .toEqual(['meowth-galarian', 'raichu-alolan']);
   });
 
   test('in Forms mode cards stay separate', async ({ page }) => {
-    await open(page, save('legends-za-forms', { 'raichu-alolan': DATE }));
+    await open(page, save('legends-za', { 'raichu-alolan': DATE }));
     await expect(card(page, 'raichu')).not.toHaveClass(/caught/);
     await card(page, 'raichu').click();
     await expect(page.locator('#detailName')).toHaveText('Raichu');
@@ -196,7 +196,7 @@ test.describe('regional forms', () => {
   });
 
   test('other forms are named, searchable and logged separately', async ({ page }) => {
-    await open(page, save('legends-za-forms'));
+    await open(page, save('legends-za'));
     await expect(card(page, 'squawkabilly').locator('.name')).toHaveText('Squawkabilly (Green)');
     await page.fill('#searchBox', 'squawk');
     await expect(visibleCards(page)).toHaveCount(4);
@@ -210,7 +210,7 @@ test.describe('regional forms', () => {
     await page.click('#searchClear');
 
     await openManageGames(page);
-    await setMode(page, 'Z-A · Forms test', 'Dex').click();
+    await setMode(page, 'Legends Z-A', 'Dex').click();
     await page.click('#gamesModalClose');
     await expect(card(page, 'rotom')).toHaveClass(/caught/);
     await expect(card(page, 'squawkabilly').locator('.name')).toHaveText('Squawkabilly');
@@ -238,8 +238,50 @@ test.describe('saved data from older versions', () => {
     const data = await stored(page);
     expect(data.enabledGames).toBeUndefined();
     expect(Object.keys(data.gameModes).sort()).toEqual(
-      ['brilliant-shining', 'fire-leaf', 'legends-za-forms', 'scarlet-violet', 'sword-shield', 'sword-shield-gmax']);
+      ['brilliant-shining', 'fire-leaf', 'scarlet-violet', 'sword-shield', 'sword-shield-gmax']);
     expect(data.games['pokemon-go'].caught).toEqual({ pikachu: DATE });
+  });
+
+  test.describe('the separate Z-A forms test game is merged into Z-A', () => {
+    const LATER = DATE + 1000;
+    const both = (regular, forms) => ({ 'legends-za': { caught: regular }, 'legends-za-forms': { caught: forms } });
+    const cases = {
+      'separate progress is combined': [
+        { meowth: DATE, pikachu: true }, { 'meowth-alolan': LATER, pikachu: LATER },
+        { meowth: DATE, pikachu: true, 'meowth-alolan': LATER }],
+      'corrections in a filled-in copy are kept': [
+        { meowth: DATE, raichu: true, rotom: DATE, pikachu: true, eevee: LATER },
+        { 'meowth-galarian': LATER, raichu: true, 'raichu-alolan': LATER, rotom: DATE, pikachu: true },
+        { 'meowth-galarian': LATER, raichu: true, 'raichu-alolan': LATER, rotom: DATE, pikachu: true, eevee: LATER }],
+    };
+    for (const [name, [regular, forms, merged]] of Object.entries(cases)) {
+      test(name, async ({ page }) => {
+        await open(page, { schemaVersion: 2, currentGame: 'legends-za-forms', games: both(regular, forms), gameModes: { 'legends-za': 'hidden' } });
+        await expect(page.locator('#gameTitle')).toHaveText('Pokémon Legends: Z-A');
+        await expect(page.locator('#chartForms')).toContainText(Object.keys(merged).length + ' / 445');
+        await page.reload();
+        const data = await stored(page);
+        expect(data.games).toEqual({ 'legends-za': { caught: merged } });
+        expect(data.gameModes).toEqual({});
+        expect(data.currentGame).toBe('legends-za');
+      });
+
+      test('importing a backup: ' + name, async ({ page }) => {
+        await open(page, save('fire-leaf', {}, { gameModes: { 'legends-za': 'dex' } }));
+        page.on('dialog', d => { expect(d.message()).not.toContain('legends-za'); d.accept(); });
+        const backup = { schemaVersion: 2, currentGame: 'legends-za-forms', games: both(regular, forms) };
+        await page.setInputFiles('#importFile', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+        await expect(page.locator('#gameTitle')).toHaveText('Pokémon Legends: Z-A');
+        const data = await stored(page);
+        expect(data.games).toEqual({ 'legends-za': { caught: merged } });
+        expect(data.gameModes).toEqual({ 'legends-za': 'dex' });
+      });
+    }
+
+    test('a mode set for the test game is kept', async ({ page }) => {
+      await open(page, save('pokemon-go', {}, { gameModes: { 'legends-za-forms': 'dex', 'legends-za': 'hidden' } }));
+      expect((await stored(page)).gameModes).toEqual({ 'legends-za': 'dex' });
+    });
   });
 
   test('the first single-game format is converted', async ({ page }) => {

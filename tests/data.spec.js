@@ -13,9 +13,8 @@ const EXPECTED = {
   'pokemon-go': [1025, [151, 100, 135, 107, 156, 72, 88, 96, 120]],
   'fire-leaf': [151, [151]],
   'brilliant-shining': [493, [151, 493]],
-  'legends-za': [364, [232, 132]],
+  'legends-za': [445, [289, 156]],
   'sword-shield-gmax': [33, [33]],
-  'legends-za-forms': [445, [289, 156]],
 };
 
 test('every game has an expected size here', () => {
@@ -72,8 +71,7 @@ test('Scarlet & Violet without its forms is the three regional dexes', () => {
   ]);
 });
 
-test('the forms test game is the Z-A dex plus forms', () => {
-  const forms = GAMES['legends-za-forms'];
-  const withoutForms = forms.sections.map(s => s.slugs.filter(slug => !forms.species[slug].b));
-  expect(withoutForms).toEqual(GAMES['legends-za'].sections.map(s => s.slugs));
+test('Legends: Z-A without its forms is the plain dex', () => {
+  const { species, sections } = GAMES['legends-za'];
+  expect(sections.map(s => s.slugs.filter(slug => !species[slug].b).length)).toEqual([232, 132]);
 });
