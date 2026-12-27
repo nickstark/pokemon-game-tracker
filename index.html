@@ -1476,6 +1476,19 @@ document.getElementById('importFile').addEventListener('change', function(e) {
   reader.readAsText(file);
 });
 
+// ---------- Offline support ----------
+// sw.js keeps a copy of the page and of the sprites you have seen. It needs http(s), not file://.
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  navigator.serviceWorker.register('sw.js').catch(function() { /* the app works without it */ });
+}
+// A sprite that fails to load may have been saved broken: drop it so the next visit fetches it again.
+document.addEventListener('error', function(e) {
+  if (e.target.tagName !== 'IMG' || !('caches' in window) || !navigator.onLine) return;
+  caches.open('pokedex-tracker-sprites-v1')
+    .then(function(cache) { return cache.delete(e.target.src); })
+    .catch(function() {});
+}, true);
+
 render();
 </script>
 
