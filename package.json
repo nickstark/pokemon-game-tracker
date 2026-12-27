@@ -1,0 +1,11 @@
+{
+  "name": "pokemon-game-tracker",
+  "private": true,
+  "description": "Development tools only. The app itself is index.html and sw.js and has no dependencies.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
