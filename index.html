@@ -163,25 +163,6 @@
   .seg button:disabled { opacity: 0.4; cursor: default; }
   .games-hint { font-size: 0.78rem; color: var(--text-dim); margin: 0 0 4px; }
 
-  .progress-wrap {
-    margin-top: 12px;
-    background: rgba(255,255,255,0.25);
-    border-radius: 8px;
-    height: 8px;
-    overflow: hidden;
-  }
-  .progress-bar {
-    height: 100%;
-    background: #ffffff;
-    transition: width 0.3s ease;
-  }
-  .progress-text {
-    font-size: 0.72rem;
-    margin-top: 5px;
-    text-align: right;
-    opacity: 0.9;
-  }
-
   /* ---------- Legend ---------- */
   .legend {
     display: flex;
@@ -656,8 +637,6 @@
     </div>
   </div>
   <div class="game-menu" id="gameMenu"></div>
-  <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
-  <div class="progress-text" id="progressText">0 / 0 caught</div>
 </header>
 
 <div class="legend" id="legendRow" style="display:none"></div>
@@ -852,14 +831,6 @@ function totalUniqueSlugs(game) {
 
 function updateProgress() {
   const game = currentGame();
-  const all = totalUniqueSlugs(game);
-  let caught = 0;
-  all.forEach(function(slug) { if (isCaught(slug)) caught++; });
-  const total = all.size;
-  const pct = total ? Math.round((caught / total) * 100) : 0;
-  document.getElementById('progressBar').style.width = pct + '%';
-  document.getElementById('progressText').textContent = caught + ' / ' + total + ' caught (' + pct + '%)';
-
   game.sections.forEach(function(s) {
     let c = 0;
     const act = activeSlugs(game, s.slugs);

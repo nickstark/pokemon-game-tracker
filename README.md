@@ -28,7 +28,7 @@ The whole app is `index.html`. Host it anywhere that serves static files (this r
 - **Detail sheet.** Tapping a card opens a bottom sheet with the sprite, a caught toggle, the full evolution line (each member is tappable) and a link to the Pokémon's Serebii page. Marking something caught takes a deliberate tap in the sheet, so a stray tap on the grid can't change your progress.
 - **Search** with a clear button. Search ignores the "Not caught" filter, so a search always shows every match. The floating button in the lower right clears the search, focuses it and jumps back to the top.
 - **All / Not caught** toggle in one tap.
-- **Collapsible sections** with their own counts, and a progress bar for the whole game. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
+- **Collapsible sections** with their own counts. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
 - **Catch history.** The History button lists what you caught, grouped by day, with undated catches at the end.
 - **Regional forms.** In games with form data, Alolan, Galarian and Hisuian forms can be tracked as their own entries, each with its own sprite and check. See [Regional forms](#regional-forms).
 - **Completion charts.** A "Dex entries" ring under the header shows how much of the game's dex you have caught. Forms mode adds a second ring, "Total forms".
@@ -74,7 +74,7 @@ Only **Legends: Z-A (Forms test)** has form data so far, and it starts in Forms 
 In Forms mode:
 
 - A form sits next to its base Pokémon with the same dex number, a dashed border and a tag such as "Alolan". It has its own check, so catching Raichu does not catch Alolan Raichu.
-- The header progress bar and the section counts include the forms.
+- The section counts include the forms.
 - A second completion chart, **Total forms**, appears next to **Dex entries** and counts every card. Dex entries counts a Pokémon once if any of its forms is caught.
 
 In Dex mode only the Dex entries chart is shown. The charts are hidden while you search.
@@ -158,7 +158,7 @@ A file opened directly and the same page served over HTTP have separate saved da
 
 1. `<head>`: viewport, iOS web-app tags, the theme colour (`#1a1d24`), the favicon and apple-touch-icon as embedded images, and the web app manifest as an embedded data link.
 2. `<style>`: all CSS. Colours are CSS variables, with a dark theme through `prefers-color-scheme`.
-3. The markup: header and game menu, legend, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export and import buttons.
+3. The markup: header and game menu, legend, completion charts, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export and import buttons.
 4. `<script>`: one line, `const GAMES = {...};`, holding all the data, immediately followed by `const STORAGE_KEY = ...;` and then the application code.
 
 The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, regional forms and game modes, progress, completion charts and section rendering, the detail sheet, filters and search, the game switcher and manage-games sheet, history, and export/import.
