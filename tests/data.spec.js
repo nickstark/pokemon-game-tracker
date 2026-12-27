@@ -14,7 +14,7 @@ const EXPECTED = {
   'brilliant-shining': [493, [151, 493]],
   'legends-za': [364, [232, 132]],
   'sword-shield-gmax': [33, [33]],
-  'legends-za-forms': [380, [240, 140]],
+  'legends-za-forms': [445, [289, 156]],
 };
 
 test('every game has an expected size here', () => {
