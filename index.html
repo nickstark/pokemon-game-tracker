@@ -78,11 +78,6 @@
     font-size: 1.2rem;
     line-height: 1.25;
   }
-  .header-titles .sub {
-    font-size: 0.78rem;
-    opacity: 0.9;
-    margin-top: 2px;
-  }
   .header-btns {
     display: flex;
     gap: 6px;
@@ -180,10 +175,6 @@
     display: flex;
     gap: 8px;
     padding: 10px 16px 14px;
-    background: var(--bg);
-    position: sticky;
-    top: 0;
-    z-index: 9;
   }
   .controls input[type="search"] {
     flex: 1;
@@ -643,7 +634,6 @@
   <div class="header-top">
     <div class="header-titles">
       <h1 id="gameTitle">Pokedex Tracker</h1>
-      <div class="sub" id="gameSub"></div>
     </div>
     <div class="header-btns">
       <button class="game-switch-btn" id="historyBtn">History</button>
@@ -1103,13 +1093,6 @@ function render() {
   const game = currentGame();
   hideUndo(); // the game, its mode or its progress has just been replaced
   document.getElementById('gameTitle').textContent = game.label;
-  const totalCount = totalUniqueSlugs(game).size;
-  let sub = totalCount + ' Pokémon to track';
-  if (formsOn(game)) {
-    const dexCount = Array.from(totalUniqueSlugs(game)).filter(function(k) { return !game.species[k].b; }).length;
-    sub = dexCount + ' dex entries \u00b7 ' + totalCount + ' forms to track';
-  }
-  document.getElementById('gameSub').textContent = sub;
   renderLegend(game);
 
   const main = document.getElementById('main');
