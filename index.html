@@ -420,14 +420,13 @@
   .detail-line-section + .detail-line-section { margin-top: 14px; }
   .box-row {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 2px 12px;
+    gap: 10px;
     padding: 4px 0;
     font-size: 0.82rem;
   }
   .box-row .box-section { color: var(--text-dim); }
-  .box-row .box-place { font-weight: 600; }
+  .box-row .box-place { font-weight: 600; white-space: nowrap; }
   .line-row {
     display: flex;
     align-items: stretch;
@@ -1050,7 +1049,7 @@ function renderDetailSheet() {
 
   document.getElementById('detailBoxes').innerHTML = boxPositions(game, openSlug).map(function(p) {
     return '<div class="box-row"><span class="box-section">' + p.section + '</span>' +
-      '<span class="box-place">Box ' + p.box + ' · Row ' + p.row + ' · Column ' + p.column + '</span></div>';
+      '<span class="box-place">Box ' + p.box + ' · Row ' + p.row + ' · Col ' + p.column + '</span></div>';
   }).join('');
 }
 
@@ -1069,7 +1068,7 @@ function boxPositions(game, slug) {
     const i = slugs.indexOf(wanted);
     if (i !== -1) {
       found.push({
-        section: section.label,
+        section: section.label.split(' · ').pop(), // just "Kitakami Dex", to fit on one line
         box: boxesBefore + Math.floor(i / size) + 1,
         row: Math.floor(i % size / BOX_COLUMNS) + 1,
         column: i % BOX_COLUMNS + 1
