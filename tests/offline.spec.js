@@ -5,8 +5,14 @@ const http = require('http');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png',
+};
 const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 
 let server, site;
@@ -34,10 +40,13 @@ test.beforeEach(async ({ context, page }) => {
       if (site.file === 'stall') { site.release = () => sendFile(res, 'v2'); return; }
       return sendFile(res, site.file);
     }
-    if (req.url !== '/app/') { res.writeHead(404); return res.end(); }
+    const file = path.join(root, req.url === '/app/' ? 'index.html' : req.url.replace('/app/', ''));
+    if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     // Ten minutes of browser caching, like GitHub Pages.
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=600' });
-    res.end(html.replace('<title>Pokedex Tracker', '<title>' + site.title)
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'max-age=600' });
+    if (path.extname(file) === '.png') return res.end(fs.readFileSync(file));
+    res.end(fs.readFileSync(file, 'utf8')
+      .replace('<title>Pokedex Tracker', '<title>' + site.title)
       .replace('</head>', site.file ? '<script src="extra.js"></script></head>' : '</head>')
       // Another host than the page's, so sprites are cross-origin as in real use.
       .replaceAll('https://img.pokemondb.net/', `http://127.0.0.1:${server.address().port}/${site.spritePath}/`));
