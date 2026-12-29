@@ -78,8 +78,13 @@ test('opens offline with progress and the sprites already seen', async ({ page }
   await page.click('#detailToggleBtn');
 
   await goOffline();
+  // Every file has to come from the service worker: the browser's own cache could hide a missing one.
+  const loaded = [];
+  page.on('response', r => { if (r.url().startsWith(site.url)) loaded.push([r.url(), r.fromServiceWorker()]); });
   await page.reload();
   await expect(page).toHaveTitle('v1');
+  expect(loaded.length).toBeGreaterThan(10);
+  expect(loaded.filter(([, fromWorker]) => !fromWorker)).toEqual([]);
   await expect(page.locator('.card').first()).toHaveClass(/caught/);
   await spriteLoaded(page);
 });
