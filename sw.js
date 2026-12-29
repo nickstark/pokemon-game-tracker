@@ -5,7 +5,7 @@
 // "set", so files from different versions never mix.
 const PREFIX = 'pokedex-tracker-'; // other projects on the same github.io origin share cache storage
 const PAGE_CACHE = PREFIX + 'page-v2';
-const SPRITE_CACHE = PREFIX + 'sprites-v1'; // index.html uses this name too
+const SPRITE_CACHE = PREFIX + 'sprites-v1'; // js/main.js uses this name too
 const SPRITE_HOST = 'img.pokemondb.net';
 const PAGE_URL = self.registration.scope;
 const SET_PARAM = 'app-set'; // saved files are stored under their address plus the id of their set
