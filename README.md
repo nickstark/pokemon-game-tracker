@@ -34,6 +34,7 @@ The app is `index.html`, plus a small `sw.js` for offline support. Host it anywh
 - **Completion charts.** A "Dex entries" ring under the header shows how much of the game's dex you have caught. Forms mode adds a second ring, "Total forms".
 - **Undo.** After you mark or unmark a Pokémon, an Undo button appears for a few seconds. It restores the original catch date too.
 - **Works offline.** Once you have opened the app online, it opens without a connection and shows the sprites you have already seen.
+- **Refresh app.** A button in the footer that fetches the latest version if the app seems stuck on an old one. Your progress is kept.
 - **Manage games.** Set each game to Dex, Forms or Hidden. Hidden games leave the quick-switch menu but keep their progress.
 - **Backup and restore** as a plain JSON file.
 - **Installable.** Home Screen icon, standalone window and dark theme.
@@ -226,9 +227,10 @@ A file opened directly and the same page served over HTTP have separate saved da
 
 - **The page** always comes from the network when there is one. The saved copy is used when you are offline, when the server has an error, or when there is no answer within 4 seconds.
 - **Sprites** are saved as you see them and then loaded from the saved copy. Some browsers count each one as several MB of storage. If the page itself no longer fits, the saved sprites are cleared to make room and build up again as you browse.
+- **Files the page links to** (scripts, styles and icons on the same site) are found in `index.html` and saved together with it as one set, so there is no list to maintain. A new version is only used once all of its files have arrived, so versions never mix.
 - If you change what is cached or how, raise the version number in the cache name in `sw.js` so old copies are cleared. The sprite cache name is also used in `index.html`.
 
-**Updating an installed copy.** The app gets the latest version each time it opens with a working connection. If an old version shows, force-quit the app and reopen it once GitHub Pages has redeployed. The first update to a version with offline support may take a second try. Do not delete and re-add the icon as a shortcut, because that erases saved progress.
+**Updating an installed copy.** The app gets the latest version each time it opens with a working connection. If an old version shows once GitHub Pages has redeployed, tap **Refresh app** at the bottom of the page. It downloads the latest version, removes the service worker and reloads, which sets offline support up again. Without a connection it changes nothing. Your progress and saved sprites are kept either way. The first update to a version with offline support may take a second try. Do not delete and re-add the icon as a shortcut, because that erases saved progress.
 
 ## How the file is organised
 
@@ -236,7 +238,7 @@ A file opened directly and the same page served over HTTP have separate saved da
 
 1. `<head>`: viewport, iOS web-app tags, the theme colour (`#1a1d24`), the favicon and apple-touch-icon as embedded images, and the web app manifest as an embedded data link.
 2. `<style>`: all CSS. Colours are CSS variables, with a dark theme through `prefers-color-scheme`.
-3. The markup: header and game menu, legend, completion charts, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export and import buttons.
+3. The markup: header and game menu, legend, completion charts, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export, import and refresh buttons.
 4. `<script>`: one line, `const GAMES = {...};`, holding all the data, immediately followed by `const STORAGE_KEY = ...;` and then the application code.
 
 The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, forms and game modes, progress, completion charts and section rendering, the detail sheet, undo, filters and search, the game switcher and manage-games sheet, history, export/import, and offline support.
