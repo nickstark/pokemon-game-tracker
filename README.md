@@ -1,8 +1,8 @@
 # Pokémon Game Tracker
 
-A one-file, installable web app for checking off the Pokémon you've caught in each game you play. It is plain HTML, CSS and JavaScript with the data embedded in the page. There is no build step, no backend, no account and no dependencies, and it works offline. Your progress is saved on your own device.
+A small, installable web app for checking off the Pokémon you've caught in each game you play. It is plain HTML, CSS and JavaScript. There is no build step, no backend, no account and no dependencies, and it works offline. Your progress is saved on your own device.
 
-The app is `index.html`, plus a small `sw.js` for offline support. Host it anywhere that serves static files (this repo uses GitHub Pages from `main`) and add it to your Home Screen to use it like an app.
+Open `index.html` to run it. Host the folder anywhere that serves static files (this repo uses GitHub Pages from `main`) and add it to your Home Screen to use it like an app.
 
 ## Contents
 
@@ -13,7 +13,7 @@ The app is `index.html`, plus a small `sw.js` for offline support. Host it anywh
 - [Backups: export and import](#backups-export-and-import)
 - [Where your data lives](#where-your-data-lives)
 - [Running and publishing](#running-and-publishing)
-- [How the file is organised](#how-the-file-is-organised)
+- [How the code is organised](#how-the-code-is-organised)
 - [Data model](#data-model)
 - [Adding a game](#adding-a-game)
 - [Where the data comes from](#where-the-data-comes-from)
@@ -212,7 +212,7 @@ Everything is stored in the browser's `localStorage` under the key `pokemon-trac
 
 ## Running and publishing
 
-**Run it locally.** Open `index.html` in a browser, or serve the folder:
+**Run it locally.** Open `index.html` in a browser (it needs the rest of the folder next to it), or serve the folder:
 
 ```sh
 python3 -m http.server 8000
@@ -228,20 +228,33 @@ A file opened directly and the same page served over HTTP have separate saved da
 - **The page** always comes from the network when there is one. The saved copy is used when you are offline, when the server has an error, or when there is no answer within 4 seconds.
 - **Sprites** are saved as you see them and then loaded from the saved copy. Some browsers count each one as several MB of storage. If the page itself no longer fits, the saved sprites are cleared to make room and build up again as you browse.
 - **Files the page links to** (scripts, styles and icons on the same site) are found in `index.html` and saved together with it as one set, so there is no list to maintain. A new version is only used once all of its files have arrived, so versions never mix.
-- If you change what is cached or how, raise the version number in the cache name in `sw.js` so old copies are cleared. The sprite cache name is also used in `index.html`.
+- If you change what is cached or how, raise the version number in the cache name in `sw.js` so old copies are cleared. The sprite cache name is also used in `js/main.js`.
 
 **Updating an installed copy.** The app gets the latest version each time it opens with a working connection. If an old version shows once GitHub Pages has redeployed, tap **Refresh app** at the bottom of the page. It downloads the latest version, removes the service worker and reloads, which sets offline support up again. Without a connection it changes nothing. Your progress and saved sprites are kept either way. The first update to a version with offline support may take a second try. Do not delete and re-add the icon as a shortcut, because that erases saved progress.
 
-## How the file is organised
+## How the code is organised
 
-`index.html` contains, in order:
+| Path | What it holds |
+| --- | --- |
+| `index.html` | The markup, and the list of files to load |
+| `css/app.css` | All CSS. Colours are CSS variables, with a dark theme through `prefers-color-scheme` |
+| `data/games.js` | Creates the empty `GAMES` object |
+| `data/<game-id>.js` | One game each, with one species per line |
+| `js/forms.js` | Forms, game modes, and what counts as caught |
+| `js/storage.js` | Loading, migrating and saving progress |
+| `js/progress.js` | Section counts and completion charts |
+| `js/sections.js` | The legend, sections and cards |
+| `js/detail.js` | The detail sheet and box positions |
+| `js/undo.js` | The Undo button |
+| `js/filters.js` | Search and the All / Not caught toggle |
+| `js/game-menu.js` | The game switcher and the manage-games sheet |
+| `js/history.js` | The catch history sheet |
+| `js/backup.js` | Reset, export and import |
+| `js/main.js` | Offline support and Refresh app, then draws the page for the first time |
+| `sw.js` | The service worker |
+| `manifest.webmanifest`, `icons/` | Home Screen name, colours and icons. Keep the manifest in the main folder, because its start address is relative to it |
 
-1. `<head>`: viewport, iOS web-app tags, the theme colour (`#1a1d24`), the favicon and apple-touch-icon as embedded images, and the web app manifest as an embedded data link.
-2. `<style>`: all CSS. Colours are CSS variables, with a dark theme through `prefers-color-scheme`.
-3. The markup: header and game menu, legend, completion charts, search and filter controls, `<main>`, the floating search button, and the detail, history and manage-games sheets. The footer holds the reset, export, import and refresh buttons.
-4. `<script>`: one line, `const GAMES = {...};`, holding all the data, immediately followed by `const STORAGE_KEY = ...;` and then the application code.
-
-The big `GAMES` line is machine-generated. When editing by hand, leave it alone and change the code below it. The application code is organised into storage and migration, forms and game modes, progress, completion charts and section rendering, the detail sheet, undo, filters and search, the game switcher and manage-games sheet, history, export/import, and offline support.
+The scripts are ordinary ones that share their functions and variables, not JavaScript modules, because browsers don't load modules when a page is opened directly from disk. `index.html` loads them in order: the data in menu order, then the app code. `forms.js` comes before `storage.js`, which loads saved progress straight away, and `main.js` comes last. To add a file, add its `<script>` or `<link>` tag to `index.html`; offline support picks it up from there.
 
 **Running the tests.** They need Node.js and Python 3, and are only for development:
 
@@ -253,15 +266,15 @@ npm test
 
 They cover the game data (sizes, missing or misplaced entries), catching, undo, search, forms, older saved data, backups and offline use. GitHub also runs them on every pull request and on `main`. When you add or change a dex list, update the expected sizes in `tests/data.spec.js`.
 
-**Checking an edit quickly.** From the repo folder, run a syntax check on the script:
+**Checking an edit quickly.** From the repo folder, run a syntax check on the scripts:
 
 ```sh
-node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];new Function(m);console.log('syntax ok')"
+for f in sw.js js/*.js data/*.js; do node --check "$f"; done
 ```
 
 ## Data model
 
-Each game is an object in `GAMES`, keyed by its game id (`sword-shield`, `scarlet-violet`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`):
+Each game is an object in `GAMES`, set by its own file in `data/` and keyed by its game id (`sword-shield`, `scarlet-violet`, `pokemon-go`, `fire-leaf`, `brilliant-shining`, `legends-za`, `sword-shield-gmax`):
 
 ```js
 {
@@ -318,7 +331,7 @@ How the pieces behave:
 1. Get the dex list for the game, in order, with each Pokémon's name. Pokémon DB has per-game dex pages (`pokemondb.net/pokedex/game/<game>`).
 2. Turn each name into a slug (lowercase, hyphens, no accents or punctuation: `Farfetch'd` → `farfetchd`, `Mr. Mime` → `mr-mime`, `Flabébé` → `flabebe`). The GO game already has an entry for all 1025 species, so an easy approach is to copy species objects from there by slug.
 3. Fill in `species`, `sections`, `chains` and, if wanted, `versionBadges`. Reuse the GO species for names, types and chain ids. Chains are best built once from PokeAPI and filtered to the species in the new game.
-4. Add the game object to `GAMES` under a new id. It appears in the game menu automatically, in Dex mode unless you set `defaultMode`. The exception is a device still holding an old `enabledGames` list, where it starts hidden.
+4. Save it as `data/<game-id>.js`, in the form `GAMES["<game-id>"] = { ... };`, and add its `<script>` tag to `index.html` with the other games. The order of the tags is the order in the menu. The game appears in the game menu automatically, in Dex mode unless you set `defaultMode`. The exception is a device still holding an old `enabledGames` list, where it starts hidden.
 5. Add the game's sizes to `EXPECTED` in `tests/data.spec.js`.
 6. To support forms, add each one to `species` with `b` and `fl`, and put its slug directly after its base in `sections[].slugs`, so it gets the right dex number.
 7. Run the tests (see above), open the game, and confirm the section counts and a couple of linked entries.
@@ -359,5 +372,5 @@ Pokémon and its characters are trademarks of Nintendo, Game Freak and The Poké
 ## Working on this repo
 
 - Keep changes small and scoped, and commit in natural steps so any one step can be rolled back with a revert.
-- Take a copy of `index.html` or work on a branch before a risky change.
+- Work on a branch before a risky change.
 - Don't commit your personal backup files.
