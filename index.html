@@ -849,7 +849,8 @@ function updateCardEls(slug) {
 // ---------- View state (search + all/caught/uncaught toggle) ----------
 const VIEW_MODES = ["all", "uncaught"];
 const VIEW_LABELS = { all: "All", uncaught: "Not caught" };
-let viewMode = "all";
+let viewMode = VIEW_MODES.indexOf(store.viewMode) !== -1 ? store.viewMode : "all"; // kept across reloads
+document.getElementById('viewToggleBtn').textContent = VIEW_LABELS[viewMode];
 
 // ---------- Forms (regional and other variants) ----------
 // A variant is a species entry with `b` (base slug) and `fl` (form label, e.g. "Alolan").
@@ -1441,6 +1442,8 @@ document.getElementById('viewToggleBtn').addEventListener('click', function() {
   const idx = VIEW_MODES.indexOf(viewMode);
   viewMode = VIEW_MODES[(idx + 1) % VIEW_MODES.length];
   this.textContent = VIEW_LABELS[viewMode];
+  store.viewMode = viewMode;
+  saveStore(store);
   applyFilters();
 });
 

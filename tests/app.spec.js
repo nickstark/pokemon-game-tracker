@@ -130,6 +130,20 @@ test.describe('search and filter', () => {
     await expect(visibleCards(page)).toHaveCount(150);
     await expect(page.locator('#formCharts')).toBeVisible();
   });
+
+  test('the filter is kept after a reload', async ({ page }) => {
+    await open(page, save('fire-leaf', { pikachu: DATE }));
+    const toggle = page.locator('#viewToggleBtn');
+    await toggle.click();
+    await page.reload();
+    await expect(toggle).toHaveText('Not caught');
+    await expect(visibleCards(page)).toHaveCount(150);
+
+    await toggle.click();
+    await page.reload();
+    await expect(toggle).toHaveText('All');
+    await expect(visibleCards(page)).toHaveCount(151);
+  });
 });
 
 test.describe('regional forms', () => {

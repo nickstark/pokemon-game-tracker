@@ -27,7 +27,7 @@ The app is `index.html`, plus a small `sw.js` for offline support. Host it anywh
 - **Sprites on every card**, loaded from Pokémon DB. Dex numbers, version-exclusive badges and a green check on caught cards.
 - **Detail sheet.** Tapping a card opens a bottom sheet with the sprite, a caught toggle, every evolution and form in its line (each one is tappable) and a link to the Pokémon's Serebii page. Marking something caught takes a deliberate tap in the sheet, so a stray tap on the grid can't change your progress.
 - **Search** with a clear button. Search ignores the "Not caught" filter, so a search always shows every match. The floating button in the lower right clears the search, focuses it and jumps back to the top.
-- **All / Not caught** toggle in one tap.
+- **All / Not caught** toggle in one tap. Your choice is kept when the app reloads.
 - **Collapsible sections** with their own counts. A section you have finished shows "Complete" while "Not caught" is on, and a search with no matches says so.
 - **Catch history.** The History button lists what you caught, grouped by day, with undated catches at the end.
 - **Alternate forms.** In games with form data, regional forms and others such as Rotom's appliances or Squawkabilly's plumages can be tracked as their own entries, each with its own sprite and check. See [Forms](#forms).
@@ -193,11 +193,13 @@ Everything is stored in the browser's `localStorage` under the key `pokemon-trac
   "schemaVersion": 2,
   "currentGame": "sword-shield",
   "games": { "<gameId>": { "caught": { "<slug>": 1790000000000 } } },
-  "gameModes": { "legends-za": "formdex", "fire-leaf": "hidden" }
+  "gameModes": { "legends-za": "formdex", "fire-leaf": "hidden" },
+  "viewMode": "uncaught"
 }
 ```
 
 - `gameModes` holds the settings from Manage games: `dex`, `formdex` (shown as "Forms") or `hidden`. A game that isn't listed uses its own `defaultMode`, or `dex` if it has none. The current game is always in the quick-switch menu.
+- `viewMode` is the All / Not caught toggle: `all` or `uncaught`. It applies to every game and, like the game modes, is not in the backup.
 - The older `enabledGames` list is converted the first time the new version loads: every game missing from it becomes `hidden`, and the list is then removed.
 - Forms were first tried in a separate game, `legends-za-forms`. Its progress is merged into `legends-za` when the app loads, or when you import a backup that still has it. If it had been filled in from the regular game, its choice of form wins for each species.
 - An older single-game key, `pokedex-sword-shield-v1`, is migrated automatically the first time the new version loads.
