@@ -3,8 +3,15 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const GAMES = JSON.parse(html.match(/^const GAMES = (.*);$/m)[1]);
+// Loads the data files that index.html links to, in the same order.
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const files = [...read('index.html').matchAll(/<script src="(data\/[^"]+)"/g)].map(m => m[1]);
+const GAMES = new Function(files.map(read).join('\n') + '\nreturn GAMES;')();
+
+test('every data file is loaded by index.html', () => {
+  expect(files.map(f => path.basename(f)).sort()).toEqual(fs.readdirSync(path.join(root, 'data')).sort());
+});
 
 // Unique Pokémon, then the size of each section.
 const EXPECTED = {
